@@ -73,7 +73,7 @@ function Sidebar({ collapsed, onNavigate }) {
 const Logo = ({ collapsed, onToggle }) => (
   <div className={`flex items-center gap-2.5 px-3 pt-3.5 pb-2 ${collapsed ? 'justify-center px-2' : ''}`}>
     <div className="h-9 w-9 shrink-0 rounded-xl bg-[linear-gradient(180deg,#2f63e6,#1e4fc9)] grid place-items-center border border-white/15 shadow-[0_2px_8px_rgba(0,0,0,.4)]"><Mail size={18} className="text-white" /></div>
-    {!collapsed && <div className="min-w-0 flex-1 leading-tight"><div className="font-bold text-[16px] tracking-tight text-white">MailFlow</div><div className="text-[10px] text-slate-400 truncate">Smart Email. Big Impact.</div></div>}
+    {!collapsed && <div className="min-w-0 flex-1 leading-tight"><div className="font-bold text-[16px] tracking-tight text-white">MailConnect</div><div className="text-[10px] text-slate-400 truncate">Smart Email. Big Impact.</div></div>}
     {!collapsed && onToggle && <button onClick={onToggle} aria-label="Collapse sidebar" className="mf-icon-btn !h-7 !w-7"><PanelLeftClose size={15} /></button>}
   </div>
 );

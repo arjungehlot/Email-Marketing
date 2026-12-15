@@ -1,4 +1,4 @@
-# MailFlow REST API
+# MailConnect REST API
 
 Base URL: `/api`. All endpoints except `auth/register` and `auth/login` need `Authorization: Bearer <JWT>`.
 List endpoints return `{ data, pagination: { page, limit, total, pages } }` and accept `page`, `limit` (max 100). Errors: `{ message, details? }` with 400/401/403/404/409/422/429/5xx.

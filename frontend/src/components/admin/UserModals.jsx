@@ -81,7 +81,7 @@ export function UserFormModal({ user, selfId, onClose, onSaved }) {
 /** Shows the login details once so they can be copied and sent to the user. */
 export function CredentialsModal({ creds, title = 'User created', onClose }) {
   const url = `${window.location.origin}/login`;
-  const all = `MailFlow login\nURL: ${url}\nEmail: ${creds.email}\nPassword: ${creds.password}`;
+  const all = `MailConnect login\nURL: ${url}\nEmail: ${creds.email}\nPassword: ${creds.password}`;
   const Row = ({ k, v, mono }) => (
     <div className="flex items-center justify-between gap-3 px-3 py-2.5">
       <div className="min-w-0"><div className="text-[11px] uppercase tracking-wide text-muted">{k}</div><div className={`text-[13.5px] font-medium break-all ${mono ? 'font-mono' : ''}`}>{v}</div></div>
@@ -89,7 +89,7 @@ export function CredentialsModal({ creds, title = 'User created', onClose }) {
     </div>
   );
   return (
-    <Modal open onClose={onClose} width="max-w-md" title={title} footer={<><button className="btn-outline" onClick={() => copy(all, 'Login details copied')}><Copy size={14} /> Copy all</button><button className="btn-primary px-5" onClick={onClose}>Done</button></>}>
+    <Modal center open onClose={onClose} width="max-w-md" title={title} footer={<><button className="btn-outline" onClick={() => copy(all, 'Login details copied')}><Copy size={14} /> Copy all</button><button className="btn-primary px-5" onClick={onClose}>Done</button></>}>
       <div className="text-center">
         <div className="mx-auto h-14 w-14 rounded-full bg-green-50 grid place-items-center mf-pop"><CheckCircle2 size={30} className="text-green-600" /></div>
         <h3 className="text-[16px] font-semibold mt-3">{creds.name ? `${creds.name} can now sign in` : 'Password updated'}</h3>
@@ -126,7 +126,7 @@ export function DeleteUserModal({ user, onClose, onDeleted }) {
     try { await api.delete(`/admin/users/${user._id}`, { data: { confirmEmail: text.trim().toLowerCase() } }); toast.success('User deleted'); onDeleted(); onClose(); } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   };
   return (
-    <Modal open onClose={onClose} width="max-w-md" title="Delete user permanently"
+    <Modal center open onClose={onClose} width="max-w-md" title="Delete user permanently"
       footer={<><button className="btn-outline" onClick={onClose}>Cancel</button><button className="btn-danger" disabled={!ok || busy} onClick={submit}>{busy && <Loader2 size={14} className="animate-spin" />}Delete user & data</button></>}>
       <p className="text-[13px]">This permanently deletes <b>{user.name}</b> and everything in their workspace: contacts, lists, templates, campaigns, logs, email accounts and uploaded files. <b>This cannot be undone.</b></p>
       <p className="text-[12.5px] text-muted mt-2">If you only want to block access, suspend the user instead.</p>

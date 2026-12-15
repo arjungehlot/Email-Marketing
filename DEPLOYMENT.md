@@ -1,4 +1,4 @@
-# MailFlow deployment guide
+# MailConnect deployment guide
 
 ## 1. Before you deploy (checklist)
 - [ ] Domain name and HTTPS (Caddy, Cloudflare, or your host's load balancer). The API refuses to start in production without an `https://` `PUBLIC_API_URL`.

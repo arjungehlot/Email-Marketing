@@ -1,9 +1,9 @@
 {
-  "name": "mailflow-backend",
+  "name": "mailconnect-backend",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "MailFlow - Email marketing & campaign automation API and workers",
+  "description": "MailConnect - Email marketing & campaign automation API and workers",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",

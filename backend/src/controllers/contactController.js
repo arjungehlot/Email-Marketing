@@ -339,11 +339,11 @@ export const contactTemplate = asyncHandler(async (_req, res) => {
 
   const help = wb.addWorksheet('Instructions');
   help.columns = [{ width: 110 }];
-  ['How to use this template', '', '1. Fill the "Contacts" sheet. Keep the header row. Delete the 3 sample rows.', '2. Email is required. Everything else is optional.', '3. Tags: separate several with a semicolon, e.g. client;vip', '4. Time Zone: use IANA names like Asia/Kolkata or America/New_York (pick from the dropdown). Leave empty to use the campaign fallback.', '5. In MailFlow: Contacts → Import → upload this file. Columns are mapped automatically.', '6. Only import people who gave consent to receive marketing email. You confirm this during import.'].forEach((t) => help.addRow([t]));
+  ['How to use this template', '', '1. Fill the "Contacts" sheet. Keep the header row. Delete the 3 sample rows.', '2. Email is required. Everything else is optional.', '3. Tags: separate several with a semicolon, e.g. client;vip', '4. Time Zone: use IANA names like Asia/Kolkata or America/New_York (pick from the dropdown). Leave empty to use the campaign fallback.', '5. In MailConnect: Contacts → Import → upload this file. Columns are mapped automatically.', '6. Only import people who gave consent to receive marketing email. You confirm this during import.'].forEach((t) => help.addRow([t]));
   help.getRow(1).font = { bold: true, size: 13 };
 
   res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  res.setHeader('Content-Disposition', 'attachment; filename="mailflow-contacts-template.xlsx"');
+  res.setHeader('Content-Disposition', 'attachment; filename="mailconnect-contacts-template.xlsx"');
   await wb.xlsx.write(res);
   res.end();
 });

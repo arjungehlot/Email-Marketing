@@ -133,7 +133,7 @@ export const sendTestEmail = asyncHandler(async (req, res) => {
   const to = req.body.to;
   if (!to || !/^\S+@\S+\.\S+$/.test(to)) throw new HttpError(422, 'Provide a valid recipient address');
   try {
-    await createAdapter(acc).send({ to, subject: '[TEST] MailFlow connection test', html: '<p>This is a test message from <strong>MailFlow</strong>. Your email account is working.</p>', text: 'This is a test message from MailFlow. Your email account is working.', headers: {} });
+    await createAdapter(acc).send({ to, subject: '[TEST] MailConnect connection test', html: '<p>This is a test message from <strong>MailConnect</strong>. Your email account is working.</p>', text: 'This is a test message from MailConnect. Your email account is working.', headers: {} });
   } catch (e) {
     throw new HttpError(502, `Send failed: ${e.message}`);
   }

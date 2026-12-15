@@ -93,7 +93,10 @@ export function Pagination({ pagination, onPage }) {
   );
 }
 
-export function Modal({ open, onClose, title, children, footer, width = 'max-w-lg' }) {
+const DRAWER_W = { 'max-w-md': 'max-w-[440px]', 'max-w-lg': 'max-w-[500px]', 'max-w-xl': 'max-w-[560px]', 'max-w-2xl': 'max-w-[640px]', 'max-w-3xl': 'max-w-[780px]' };
+
+/** Opens as a liquid-glass drawer from the right. Pass `center` for small confirmation-style popups. */
+export function Modal({ open, onClose, title, children, footer, width = 'max-w-lg', center = false }) {
   useEffect(() => {
     if (!open) return;
     const h = (e) => e.key === 'Escape' && onClose?.();
@@ -102,14 +105,15 @@ export function Modal({ open, onClose, title, children, footer, width = 'max-w-l
   }, [open, onClose]);
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-[#020617]/60 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
-      <div className={`card mf-modal w-full ${width} max-h-[92vh] flex flex-col mf-fade-up`} role="dialog" aria-modal="true">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-line">
-          <h2>{title}</h2>
+    <div className={`fixed inset-0 z-50 flex bg-black/65 mf-overlay-in ${center ? 'items-center justify-center p-4' : 'items-stretch justify-end p-2.5 sm:p-3'}`} onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+      <div className={`card mf-modal relative overflow-hidden w-full flex flex-col ${center ? `${width} max-h-[92vh] mf-fade-up` : `${DRAWER_W[width] || 'max-w-[500px]'} h-full mf-drawer-in`}`} role="dialog" aria-modal="true">
+        {!center && <span className="mf-drawer-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3" />}
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-line shrink-0">
+          <h2 className="text-[15px]">{title}</h2>
           <button className="btn-ghost btn-sm" onClick={onClose} aria-label="Close"><X size={16} /></button>
         </div>
-        <div className="p-4 overflow-y-auto">{children}</div>
-        {footer && <div className="px-4 py-3 border-t border-line flex justify-end gap-2">{footer}</div>}
+        <div className="p-5 overflow-y-auto flex-1">{children}</div>
+        {footer && <div className="px-5 py-3.5 border-t border-line flex justify-end gap-2 shrink-0">{footer}</div>}
       </div>
     </div>,
     document.body
@@ -118,7 +122,7 @@ export function Modal({ open, onClose, title, children, footer, width = 'max-w-l
 
 export function Confirm({ open, title, message, confirmText = 'Confirm', danger, onConfirm, onClose, busy }) {
   return (
-    <Modal open={open} onClose={onClose} title={title} width="max-w-md"
+    <Modal center open={open} onClose={onClose} title={title} width="max-w-md"
       footer={<>
         <button className="btn-outline" onClick={onClose}>Cancel</button>
         <button className={danger ? 'btn-danger' : 'btn-primary'} disabled={busy} onClick={onConfirm}>{busy && <Loader2 size={14} className="animate-spin" />}{confirmText}</button>

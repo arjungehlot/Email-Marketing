@@ -213,7 +213,7 @@ export default function RichTextEditor({ value, onChange, variables = [], height
       )}
       <div ref={ed} className="rte px-5 py-4 overflow-auto outline-none rounded-b-card" style={{ height, minHeight: 200, resize: 'vertical' }} contentEditable suppressContentEditableWarning spellCheck data-placeholder="Start typing your message…" aria-label="Email message" onInput={emit} onBlur={emit} onPaste={onPaste} />
 
-      <Modal open={dlg !== null} onClose={() => setDlg(null)} width="max-w-md"
+      <Modal center open={dlg !== null} onClose={() => setDlg(null)} width="max-w-md"
         title={dlg === 'link' ? 'Add link' : dlg === 'button' ? 'Add button' : 'Add image'}
         footer={<><button className="btn-outline" onClick={() => setDlg(null)}>Cancel</button><button className="btn-primary" disabled={!safeUrl(f.url) || (dlg === 'image' && !/^https?:\/\//i.test(safeUrl(f.url)))} onClick={applyDlg}>Insert</button></>}>
         <div className="space-y-3">

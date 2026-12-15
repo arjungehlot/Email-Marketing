@@ -42,7 +42,7 @@ function SuccessModal({ info, account, onClose }) {
   };
   const rows = [['Server', `${account.host}:${account.port}`], ['Security', account.secure ? 'SSL/TLS' : 'STARTTLS / plain'], ['Username', account.username || '—'], ['Sender', account.senderName ? `${account.senderName} <${account.senderEmail}>` : account.senderEmail]];
   return (
-    <Modal open onClose={onClose} width="max-w-md" title="SMTP connection" footer={<button className="btn-primary px-6" onClick={onClose}>Done</button>}>
+    <Modal center open onClose={onClose} width="max-w-md" title="SMTP connection" footer={<button className="btn-primary px-6" onClick={onClose}>Done</button>}>
       <div className="text-center pt-2">
         <div className="mx-auto h-20 w-20 rounded-full bg-green-50 grid place-items-center mf-pop mf-ring">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path className="mf-draw" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
@@ -126,7 +126,7 @@ export default function SmtpSettings() {
       } else setPhase('fail');
     } catch (e) {
       clearInterval(timer.current);
-      setRes({ ok: false, stage: 'unknown', message: errMsg(e, 'Could not reach the MailFlow server') });
+      setRes({ ok: false, stage: 'unknown', message: errMsg(e, 'Could not reach the MailConnect server') });
       setPhase('fail');
     }
   };
@@ -142,7 +142,7 @@ export default function SmtpSettings() {
         <div className="card">
           <div className="flex items-center gap-3 px-4 py-3.5 border-b border-line">
             <span className="h-9 w-9 rounded-lg bg-primary-50 text-primary grid place-items-center"><Server size={17} /></span>
-            <div className="flex-1 min-w-0"><h2>SMTP connection</h2><p className="text-[12px] text-muted">Connect the mailbox or mail server MailFlow sends your campaigns from.</p></div>
+            <div className="flex-1 min-w-0"><h2>SMTP connection</h2><p className="text-[12px] text-muted">Connect the mailbox or mail server MailConnect sends your campaigns from.</p></div>
             <span className={`badge ${status[0]}`}>{status[1]}</span>
           </div>
           <form className="p-4 space-y-5" onSubmit={(e) => { e.preventDefault(); run('connect'); }}>
@@ -197,7 +197,7 @@ export default function SmtpSettings() {
           <div className="card p-4">
             <h2 className="text-[14px] mb-3">Connection check</h2>
             <ul className="space-y-3">{STEPS.map(([k, label], i) => <StepRow key={k} state={stepState(i)} label={label} />)}</ul>
-            {phase === 'idle' && <p className="text-[12px] text-muted mt-3">Press <b>Connect</b> — MailFlow signs in to your server and only saves the settings if it works.</p>}
+            {phase === 'idle' && <p className="text-[12px] text-muted mt-3">Press <b>Connect</b> — MailConnect signs in to your server and only saves the settings if it works.</p>}
             {phase === 'ok' && res && <p className="text-[12.5px] text-green-800 bg-green-50 rounded-lg px-3 py-2 mt-3 flex gap-2"><CheckCircle2 size={15} className="mt-0.5 shrink-0" />{res.message}{!res.saved && ' (not saved yet — press Connect to save)'}</p>}
             {phase === 'fail' && res && (
               <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[12.5px]">

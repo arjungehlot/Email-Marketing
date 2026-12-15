@@ -34,7 +34,7 @@ for (const [first, last, list, tz, country] of people) {
   await Contact.updateOne({ userId: user._id, email: e }, { $setOnInsert: { userId: user._id, email: e, firstName: first, lastName: last, company: `${last} & Co`, timeZone: tz, country, lists: [lists[list]._id], tags: ['demo'], consentStatus: 'granted', consentSource: 'seed data', consentAt: new Date(), subscriptionStatus: 'subscribed' } }, { upsert: true });
 }
 if (env.EMAIL_DEMO_MODE && !(await EmailAccount.exists({ userId: user._id }))) {
-  await EmailAccount.create({ userId: user._id, name: 'Demo provider (no delivery)', provider: 'demo', senderEmail: 'demo@mailflow.local', senderName: 'MailFlow Demo', isDefault: true, dailyLimit: 0 });
+  await EmailAccount.create({ userId: user._id, name: 'Demo provider (no delivery)', provider: 'demo', senderEmail: 'demo@mailflow.local', senderName: 'MailConnect Demo', isDefault: true, dailyLimit: 0 });
 }
 logger.info(`Seed complete. Login: ${email} / Demo@12345`);
 await mongoose.disconnect();

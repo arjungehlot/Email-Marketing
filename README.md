@@ -1,4 +1,4 @@
-# MailFlow — Email Marketing & Campaign Automation (MERN)
+# MailConnect — Email Marketing & Campaign Automation (MERN)
 
 ```
 Email Marketing/

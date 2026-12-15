@@ -16,7 +16,7 @@ export default function AdminOverview() {
 
   return (
     <>
-      <PageHeader title="Super admin" subtitle="Everyone using this MailFlow installation, at a glance">
+      <PageHeader title="Super admin" subtitle="Everyone using this MailConnect installation, at a glance">
         <Link to="/admin/users?new=1" className="btn-primary"><UserPlus size={15} /> Create user</Link>
       </PageHeader>
 

@@ -58,7 +58,7 @@ export async function openAttachment(a) {
 function ImageModal({ a, onClose }) {
   const src = useBlobUrl(a, !!a);
   return (
-    <Modal open={!!a} onClose={onClose} title={a?.filename || ''} width="max-w-3xl" footer={<><button className="btn-outline" onClick={() => a && openAttachment(a)}><Download size={14} /> Download</button><button className="btn-primary" onClick={onClose}>Close</button></>}>
+    <Modal center open={!!a} onClose={onClose} title={a?.filename || ''} width="max-w-3xl" footer={<><button className="btn-outline" onClick={() => a && openAttachment(a)}><Download size={14} /> Download</button><button className="btn-primary" onClick={onClose}>Close</button></>}>
       <div className="bg-slate-100 rounded-lg p-2 grid place-items-center min-h-40">{src ? <img src={src} alt={a?.filename} className="max-h-[60vh] max-w-full object-contain" /> : <Loader2 className="animate-spin text-muted" />}</div>
     </Modal>
   );

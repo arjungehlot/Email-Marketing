@@ -81,7 +81,7 @@ class SendGridAdapter {
       content: [...(text ? [{ type: 'text/plain', value: text }] : []), { type: 'text/html', value: html }],
       headers,
       attachments: files.length ? files : undefined,
-      // MailFlow does its own open/click tracking so links point at our API
+      // MailConnect does its own open/click tracking so links point at our API
       tracking_settings: { click_tracking: { enable: false }, open_tracking: { enable: false } },
     };
     let r;

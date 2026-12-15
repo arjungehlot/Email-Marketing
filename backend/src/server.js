@@ -13,7 +13,7 @@ if (env.SUPERADMIN_EMAIL && env.SUPERADMIN_PASSWORD) {
   if (r.action !== 'unchanged') logger.info(`Super admin ${env.SUPERADMIN_EMAIL}: ${r.action}`);
 }
 const app = createApp();
-const server = app.listen(env.PORT, () => logger.info(`MailFlow API listening on :${env.PORT} (${env.NODE_ENV}${env.EMAIL_DEMO_MODE ? ', DEMO MODE available' : ''})`));
+const server = app.listen(env.PORT, () => logger.info(`MailConnect API listening on :${env.PORT} (${env.NODE_ENV}${env.EMAIL_DEMO_MODE ? ', DEMO MODE available' : ''})`));
 
 let worker;
 if (env.RUN_WORKER_IN_API) worker = startWorker(); // in production run `npm run worker` as a separate process instead
