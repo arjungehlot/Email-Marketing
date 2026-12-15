@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AlertTriangle, Globe2, Repeat, User2, Zap, CalendarClock, CheckCircle2 } from 'lucide-react';
 import api from '../../services/api.js';
 import { Field, Toggle } from '../common/ui.jsx';
+import { GlassSlider } from '../common/glass.jsx';
 import TimeZoneSelect from './TimeZoneSelect.jsx';
 import { WEEKDAYS, fmtUtc } from '../../utils/format.js';
 import { useDebounce } from '../../hooks/index.js';
@@ -14,6 +15,21 @@ const Option = ({ active, onClick, icon: Icon, title, text }) => (
 );
 
 /** Step 4 of the wizard. `value` is the campaign form; `onChange(patch)` merges changes. */
+function SliderField({ label, value, onChange, min, max, step, unit, floor = 1 }) {
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-0.5">
+        <label className="label !mb-0">{label}</label>
+        <span className="flex items-center gap-1">
+          <input type="number" min={floor} className="input !w-[76px] !py-0.5 text-right font-semibold" value={value} onChange={(e) => onChange(Math.max(floor, +e.target.value || 0))} aria-label={label} />
+          {unit && <span className="text-[11px] text-muted">{unit}</span>}
+        </span>
+      </div>
+      <GlassSlider value={value} onChange={onChange} min={min} max={max} step={step} ariaLabel={label} format={(v) => (unit ? `${v} ${unit}` : v.toLocaleString())} />
+    </div>
+  );
+}
+
 export default function SchedulingCard({ value: f, onChange }) {
   const set = (patch) => onChange(patch);
   const recipientMode = f.schedulingMode === 'recipient_timezone';
@@ -84,10 +100,10 @@ export default function SchedulingCard({ value: f, onChange }) {
           </div>
         )}
 
-        <div className="grid sm:grid-cols-3 gap-3">
-          <Field label="Emails per batch"><input type="number" min="1" className="input" value={f.batchSize} onChange={(e) => set({ batchSize: +e.target.value })} /></Field>
-          <Field label="Interval between batches (min)"><input type="number" min="0" className="input" value={f.batchIntervalMinutes} onChange={(e) => set({ batchIntervalMinutes: +e.target.value })} /></Field>
-          <Field label={recipientMode ? 'Daily limit (per time zone)' : 'Daily sending limit'}><input type="number" min="1" className="input" value={f.dailyLimit} onChange={(e) => set({ dailyLimit: +e.target.value })} /></Field>
+        <div className="grid sm:grid-cols-3 gap-x-6 gap-y-2">
+          <SliderField label="Emails per batch" value={f.batchSize} onChange={(v) => set({ batchSize: v })} min={1} max={500} step={1} />
+          <SliderField label="Interval between batches" unit="min" value={f.batchIntervalMinutes} onChange={(v) => set({ batchIntervalMinutes: v })} min={0} max={120} step={1} floor={0} />
+          <SliderField label={recipientMode ? 'Daily limit (per time zone)' : 'Daily sending limit'} value={f.dailyLimit} onChange={(v) => set({ dailyLimit: v })} min={10} max={5000} step={10} />
         </div>
 
         <div>

@@ -34,7 +34,7 @@ function RowMenu({ items }) {
       {pos && createPortal(
         <>
           <div className="fixed inset-0 z-[60]" onClick={() => setPos(null)} />
-          <div role="menu" style={{ top: pos.top, right: pos.right }} className="fixed z-[61] w-56 rounded-xl bg-white border border-line shadow-xl shadow-slate-900/10 p-1.5 mf-fade-up">
+          <div role="menu" style={{ top: pos.top, right: pos.right }} className="fixed z-[61] w-56 rounded-xl card mf-modal p-1.5 mf-fade-up">
             {items.filter(Boolean).map((it) => (
               <button key={it.label} role="menuitem" onClick={() => { setPos(null); it.onClick(); }}
                 className={`w-full flex items-center gap-2.5 text-left px-3 py-2 text-[13px] font-medium rounded-lg transition-colors ${it.danger ? 'text-red-600 hover:bg-red-50' : 'text-slate-700 hover:bg-slate-100'}`}>{it.icon}{it.label}</button>

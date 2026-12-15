@@ -73,3 +73,14 @@ export async function downloadContactTemplateXlsx() {
   const { download } = await import('../services/api.js');
   return download('/contacts/template', undefined, 'mailflow-contacts-template.xlsx');
 }
+
+/** "just now", "5 min ago", "3 h ago", otherwise a short date. */
+export function timeAgo(d, now = Date.now()) {
+  if (!d) return '—';
+  const sec = Math.max(0, Math.round((now - new Date(d).getTime()) / 1000));
+  if (sec < 45) return 'just now';
+  if (sec < 3600) return `${Math.max(1, Math.round(sec / 60))} min ago`;
+  if (sec < 86400) return `${Math.round(sec / 3600)} h ago`;
+  if (sec < 7 * 86400) return `${Math.round(sec / 86400)} d ago`;
+  return fmtDate(d);
+}

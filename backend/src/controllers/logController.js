@@ -19,11 +19,13 @@ function filterFrom(req) {
 export const listLogs = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePagination(req.query);
   const filter = filterFrom(req);
-  const [data, total] = await Promise.all([
-    EmailLog.find(filter, { events: 0 }).sort({ sentAt: -1 }).skip(skip).limit(limit).populate('campaignId', 'name').lean(),
+  const { status: _ignored, ...withoutStatus } = filter; // the status chips show the split of everything else
+  const [data, total, byStatus] = await Promise.all([
+    EmailLog.find(filter, { events: 0 }).sort({ sentAt: -1, _id: -1 }).skip(skip).limit(limit).populate('campaignId', 'name').lean(),
     EmailLog.countDocuments(filter),
+    EmailLog.aggregate([{ $match: withoutStatus }, { $group: { _id: '$status', n: { $sum: 1 } } }]),
   ]);
-  res.json({ data, pagination: pageMeta(page, limit, total) });
+  res.json({ data, pagination: pageMeta(page, limit, total), summary: Object.fromEntries(byStatus.map((r) => [r._id, r.n])), serverTime: new Date().toISOString() });
 });
 
 export const getLog = asyncHandler(async (req, res) => {

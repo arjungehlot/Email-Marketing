@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { LiquidPill, useLiquidPill } from './glass.jsx';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Inbox, Loader2, Search, X } from 'lucide-react';
 import { STATUS_STYLES } from '../../utils/format.js';
@@ -14,7 +15,7 @@ export function PageHeader({ title, subtitle, children }) {
     <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
       <div>
         <h1>{title}</h1>
-        {subtitle && <p className="text-[13px] text-muted mt-0.5">{subtitle}</p>}
+        {subtitle && <p className="text-[13px] text-slate-700 mt-0.5">{subtitle}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-2">{children}</div>
     </div>
@@ -101,8 +102,8 @@ export function Modal({ open, onClose, title, children, footer, width = 'max-w-l
   }, [open, onClose]);
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-slate-900/40" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
-      <div className={`card w-full ${width} max-h-[92vh] flex flex-col`} role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-[#020617]/60 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+      <div className={`card mf-modal w-full ${width} max-h-[92vh] flex flex-col mf-fade-up`} role="dialog" aria-modal="true">
         <div className="flex items-center justify-between px-4 py-3 border-b border-line">
           <h2>{title}</h2>
           <button className="btn-ghost btn-sm" onClick={onClose} aria-label="Close"><X size={16} /></button>
@@ -138,23 +139,32 @@ export const Field = ({ label, error, children, hint }) => (
 
 export const Spinner = () => <Loader2 size={16} className="animate-spin text-primary" />;
 
-export const Toggle = ({ checked, onChange, label }) => (
-  <label className="inline-flex items-center gap-2 cursor-pointer select-none text-[13px]">
-    <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
-      className={`relative h-5 w-9 rounded-full transition-colors ${checked ? 'bg-primary' : 'bg-slate-300'}`}>
-      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${checked ? 'left-[18px]' : 'left-0.5'}`} />
-    </button>
-    {label}
-  </label>
-);
-
-export function Tabs({ tabs, value, onChange }) {
+export function Toggle({ checked, onChange, label }) {
+  const [press, setPress] = useState(false);
   return (
-    <div className="flex gap-1 border-b border-line">
+    <label className="inline-flex items-center gap-2.5 cursor-pointer select-none text-[13px]">
+      <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
+        onPointerDown={() => setPress(true)} onPointerUp={() => setPress(false)} onPointerLeave={() => setPress(false)}
+        className={`relative h-[26px] w-[46px] shrink-0 rounded-full border transition-[background,box-shadow] duration-300 backdrop-blur focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${checked ? 'border-blue-300/70 bg-[linear-gradient(135deg,#60A5FA,#2563EB)] shadow-[0_0_14px_rgba(37,99,235,.4),inset_0_1px_2px_rgba(255,255,255,.4)]' : 'mf-sw-off'}`}>
+        <span className="mf-glass-thumb absolute top-1/2 left-[3px] h-5 w-5 rounded-full"
+          style={{ transform: `translate(${checked ? 20 : 0}px,-50%) scale(${press ? '1.3,.9' : '1'})`, transition: 'transform .38s cubic-bezier(.34,1.56,.64,1)' }} />
+      </button>
+      {label}
+    </label>
+  );
+}
+
+/** Glass segmented tabs with a liquid pill that stretches towards the selected tab. */
+export function Tabs({ tabs, value, onChange }) {
+  const ref = useRef(null);
+  const box = useLiquidPill(ref, { axis: 'x', deps: [value, tabs.length, tabs.map((t) => t.count).join()] });
+  return (
+    <div ref={ref} role="tablist" className="mf-seg relative inline-flex max-w-full overflow-x-auto rounded-2xl p-1 gap-0.5">
+      <LiquidPill box={box} axis="x" inset={4} />
       {tabs.map((t) => (
-        <button key={t.value} onClick={() => onChange(t.value)}
-          className={`px-3 py-2 text-[13px] font-medium -mb-px border-b-2 transition-colors ${value === t.value ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-ink'}`}>
-          {t.label}{t.count != null && <span className="ml-1.5 text-[11px] text-muted">{t.count}</span>}
+        <button key={t.value} role="tab" aria-selected={value === t.value} data-active={value === t.value} onClick={() => onChange(t.value)}
+          className={`relative z-10 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 ${value === t.value ? 'text-primary' : 'text-slate-500 hover:text-ink'}`}>
+          {t.label}{t.count != null && <span className={`ml-1.5 rounded-full px-1.5 py-px text-[10.5px] font-semibold transition-colors ${value === t.value ? 'bg-primary/10 text-primary' : 'bg-slate-200/60 text-slate-500'}`}>{t.count}</span>}
         </button>
       ))}
     </div>

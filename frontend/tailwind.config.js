@@ -8,7 +8,7 @@ export default {
         surface: '#F8FAFC',
         line: '#E2E8F0',
         ink: '#0F172A',
-        muted: '#64748B',
+        muted: '#475569',
       },
       fontFamily: { sans: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'] },
       borderRadius: { card: '12px' },

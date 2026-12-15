@@ -81,10 +81,8 @@ export default function Analytics() {
   return (
     <>
       <PageHeader title="Analytics" subtitle="Performance of your campaigns">
-        <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-0.5">
-          {RANGES.map(([l, n]) => <button key={n} onClick={() => set({ from: daysAgo(n), to: '' })} className={`px-3 py-1 rounded-md text-[12.5px] font-medium transition-colors ${activeRange === n ? 'bg-white shadow-sm text-ink' : 'text-muted hover:text-ink'}`}>{l}</button>)}
-          <button onClick={() => set({ from: '', to: '' })} className={`px-3 py-1 rounded-md text-[12.5px] font-medium transition-colors ${!f.from && !f.to ? 'bg-white shadow-sm text-ink' : 'text-muted hover:text-ink'}`}>All time</button>
-        </div>
+        <Tabs tabs={[...RANGES.map(([l, n]) => ({ value: n, label: l })), { value: 0, label: 'All time' }]}
+          value={activeRange ?? (!f.from && !f.to ? 0 : undefined)} onChange={(n) => set(n ? { from: daysAgo(n), to: '' } : { from: '', to: '' })} />
       </PageHeader>
 
       <div className="card px-3 py-2.5 mb-3 flex flex-wrap gap-2 items-center">
