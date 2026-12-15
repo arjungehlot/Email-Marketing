@@ -19,7 +19,6 @@ function Kpi({ icon: Icon, label, value, hint, tone, data, dk }) {
   const id = `sp-${dk}`;
   return (
     <div className="card relative overflow-hidden px-3.5 pt-3 pb-2.5">
-      <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: color }} />
       <div className="flex items-center gap-2">
         <span className={`h-7 w-7 rounded-lg grid place-items-center ${bg}`} style={{ color }}><Icon size={15} /></span>
         <span className="text-[11px] font-semibold text-muted uppercase tracking-wide truncate">{label}</span>

@@ -21,7 +21,8 @@ export function useLiquidPill(containerRef, { axis = 'y', selector = '[aria-curr
     const total = axis === 'y' ? c.clientHeight : c.clientWidth;
     const prev = last.current;
     if (prev && prev.a === a && prev.b === b && prev.total === total) return;
-    const next = { a, b, total, dir: !prev || a >= prev.a ? 1 : -1, animate: !!prev };
+    const moved = !prev || prev.a !== a || prev.b !== b;
+    const next = { a, b, total, dir: !prev || a >= prev.a ? 1 : -1, animate: !!prev, id: (prev?.id || 0) + (moved && prev && prev.total === total ? 1 : 0) };
     last.current = next;
     setBox(next);
   }, [containerRef, axis, selector]);
@@ -40,8 +41,8 @@ export function useLiquidPill(containerRef, { axis = 'y', selector = '[aria-curr
   return box;
 }
 
-const LEAD = '360ms cubic-bezier(.34,1.45,.5,1)';
-const TRAIL = '620ms cubic-bezier(.22,1,.36,1) 45ms';
+const LEAD = '460ms cubic-bezier(.3,1.5,.5,1)';
+const TRAIL = '820ms cubic-bezier(.16,1,.3,1) 70ms';
 
 export function LiquidPill({ box, axis = 'y', inset = 0, tone = 'light', className = '' }) {
   if (!box) return null;
@@ -50,7 +51,13 @@ export function LiquidPill({ box, axis = 'y', inset = 0, tone = 'light', classNa
   const style = axis === 'y'
     ? { top: box.a, bottom: box.total - box.b, left: inset, right: inset, transition: `top ${startT}, bottom ${endT}, opacity .2s` }
     : { left: box.a, right: box.total - box.b, top: inset, bottom: inset, transition: `left ${startT}, right ${endT}, opacity .2s` };
-  return <span aria-hidden="true" style={style} className={`${tone === 'blue' ? 'mf-glass-pill-blue' : 'mf-glass-pill'} pointer-events-none absolute z-0 rounded-xl ${className}`} />;
+  return (
+    <span aria-hidden="true" style={style} className="pointer-events-none absolute z-0">
+      <span key={box.id} className={`${tone === 'blue' ? 'mf-glass-pill-blue' : 'mf-glass-pill'} ${box.animate ? `mf-pill-move-${axis}` : ''} absolute inset-0 overflow-hidden rounded-xl ${className}`}>
+        {box.animate && <span className="mf-sheen" />}
+      </span>
+    </span>
+  );
 }
 
 export function GlassSlider({ value, onChange, min = 0, max = 100, step = 1, format = (v) => v, ariaLabel, className = '' }) {

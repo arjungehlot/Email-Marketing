@@ -1,0 +1,47 @@
+# Production stack on one server:  docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# Put HTTPS in front (Caddy / Traefik / Cloudflare / your host's load balancer) and forward to port ${WEB_PORT:-8080}.
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes: [mongo_data:/data/db]
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis_data:/data]
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on: [mongo, redis]
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/mailflow}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      RUN_WORKER_IN_API: "false"
+      UPLOAD_DIR: /app/uploads
+    volumes: [uploads:/app/uploads]
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    depends_on: [mongo, redis]
+    command: ["node", "src/workers/emailWorker.js"]
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/mailflow}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      UPLOAD_DIR: /app/uploads
+    volumes: [uploads:/app/uploads]
+  web:
+    build:
+      context: ./frontend
+      args: { VITE_API_URL: "" }
+    restart: unless-stopped
+    depends_on: [api]
+    ports: ["${WEB_PORT:-8080}:80"]
+volumes:
+  mongo_data:
+  redis_data:
+  uploads:

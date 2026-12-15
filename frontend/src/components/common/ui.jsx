@@ -12,7 +12,7 @@ export const DemoBadge = () => <span className="badge bg-amber-100 text-amber-80
 
 export function PageHeader({ title, subtitle, children }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+    <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
       <div>
         <h1>{title}</h1>
         {subtitle && <p className="text-[13px] text-slate-700 mt-0.5">{subtitle}</p>}
@@ -145,8 +145,8 @@ export function Toggle({ checked, onChange, label }) {
     <label className="inline-flex items-center gap-2.5 cursor-pointer select-none text-[13px]">
       <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
         onPointerDown={() => setPress(true)} onPointerUp={() => setPress(false)} onPointerLeave={() => setPress(false)}
-        className={`relative h-[26px] w-[46px] shrink-0 rounded-full border transition-[background,box-shadow] duration-300 backdrop-blur focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${checked ? 'border-blue-300/70 bg-[linear-gradient(135deg,#60A5FA,#2563EB)] shadow-[0_0_14px_rgba(37,99,235,.4),inset_0_1px_2px_rgba(255,255,255,.4)]' : 'mf-sw-off'}`}>
-        <span className="mf-glass-thumb absolute top-1/2 left-[3px] h-5 w-5 rounded-full"
+        className={`relative h-[26px] w-[46px] shrink-0 rounded-full border transition-[background,box-shadow] duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${checked ? 'mf-sw-on' : 'mf-sw-off'}`}>
+        <span className="mf-glass-thumb absolute z-10 top-1/2 left-[3px] h-5 w-5 rounded-full"
           style={{ transform: `translate(${checked ? 20 : 0}px,-50%) scale(${press ? '1.3,.9' : '1'})`, transition: 'transform .38s cubic-bezier(.34,1.56,.64,1)' }} />
       </button>
       {label}

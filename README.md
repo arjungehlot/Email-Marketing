@@ -6,6 +6,8 @@ Email Marketing/
 └── frontend/   React + Vite + Tailwind                      (web app)
 ```
 
+See **[DEPLOYMENT.md](DEPLOYMENT.md)** for production deployment (Docker, HTTPS, DNS, backups).
+
 ## Quick start (development)
 
 Requirements: Node 18.18+, MongoDB, Redis (Docker Compose file included).

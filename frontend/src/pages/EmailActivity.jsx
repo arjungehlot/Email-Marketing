@@ -41,22 +41,23 @@ function Details({ id, onClose, onChanged }) {
   );
 }
 
+const NEUTRAL = 'bg-white/[.04] border-white/10 hover:bg-white/[.07]';
 const TONES = {
-  slate: { card: 'bg-slate-50 border-slate-200 hover:bg-slate-100', icon: 'bg-white text-slate-600', num: 'text-slate-800', ring: 'ring-slate-400' },
-  blue: { card: 'bg-blue-50 border-blue-100 hover:bg-blue-100/60', icon: 'bg-white text-blue-600', num: 'text-blue-700', ring: 'ring-blue-400' },
-  green: { card: 'bg-emerald-50 border-emerald-100 hover:bg-emerald-100/60', icon: 'bg-white text-emerald-600', num: 'text-emerald-700', ring: 'ring-emerald-400' },
-  teal: { card: 'bg-teal-50 border-teal-100 hover:bg-teal-100/60', icon: 'bg-white text-teal-600', num: 'text-teal-700', ring: 'ring-teal-400' },
-  violet: { card: 'bg-violet-50 border-violet-100 hover:bg-violet-100/60', icon: 'bg-white text-violet-600', num: 'text-violet-700', ring: 'ring-violet-400' },
-  red: { card: 'bg-red-50 border-red-100 hover:bg-red-100/60', icon: 'bg-white text-red-600', num: 'text-red-700', ring: 'ring-red-400' },
+  slate: { card: NEUTRAL, icon: 'bg-white/10 text-slate-300', num: 'text-slate-100', ring: 'ring-blue-400/70' },
+  blue: { card: NEUTRAL, icon: 'bg-blue-500/15 text-blue-400', num: 'text-slate-100', ring: 'ring-blue-400/70' },
+  green: { card: NEUTRAL, icon: 'bg-emerald-500/15 text-emerald-400', num: 'text-slate-100', ring: 'ring-blue-400/70' },
+  teal: { card: NEUTRAL, icon: 'bg-teal-500/15 text-teal-400', num: 'text-slate-100', ring: 'ring-blue-400/70' },
+  violet: { card: NEUTRAL, icon: 'bg-violet-500/15 text-violet-400', num: 'text-slate-100', ring: 'ring-blue-400/70' },
+  red: { card: NEUTRAL, icon: 'bg-red-500/15 text-red-400', num: 'text-slate-100', ring: 'ring-blue-400/70' },
 };
 const Chip = ({ active, onClick, icon: Icon, label, value, pct, tone }) => {
   const t = TONES[tone];
   return (
-    <button onClick={onClick} aria-pressed={active} className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-all ${t.card} ${active ? `ring-2 ring-offset-1 ${t.ring} shadow-sm` : ''}`}>
-      <span className={`h-8 w-8 rounded-lg grid place-items-center shadow-sm shrink-0 ${t.icon}`}><Icon size={15} /></span>
+    <button onClick={onClick} aria-pressed={active} className={`flex items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left transition-all ${t.card} ${active ? `ring-1 ${t.ring}` : ''}`}>
+      <span className={`h-7 w-7 rounded-md grid place-items-center shrink-0 ${t.icon}`}><Icon size={15} /></span>
       <span className="min-w-0 leading-tight">
         <span className="block text-[10.5px] font-semibold uppercase tracking-wide text-slate-500">{label}</span>
-        <span className="flex items-baseline gap-1.5"><span className={`text-[18px] font-bold ${t.num}`}>{fmtNum(value)}</span>{pct != null && <span className="text-[11px] text-slate-500">{pct}%</span>}</span>
+        <span className="flex items-baseline gap-1.5"><span className={`text-[16px] font-semibold ${t.num}`}>{fmtNum(value)}</span>{pct != null && <span className="text-[11px] text-slate-500">{pct}%</span>}</span>
       </span>
     </button>
   );

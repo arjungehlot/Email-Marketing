@@ -1,28 +1,40 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import AppLayout from './components/layout/AppLayout.jsx';
 import { Spinner } from './components/common/ui.jsx';
 import Login from './pages/Login.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import Contacts from './pages/Contacts.jsx';
-import Lists from './pages/Lists.jsx';
-import ListDetail from './pages/ListDetail.jsx';
-import Templates from './pages/Templates.jsx';
-import TemplateEditor from './pages/TemplateEditor.jsx';
-import Campaigns from './pages/Campaigns.jsx';
-import CampaignWizard from './pages/CampaignWizard.jsx';
-import CampaignDetail from './pages/CampaignDetail.jsx';
-import ScheduledEmails from './pages/ScheduledEmails.jsx';
-import EmailActivity from './pages/EmailActivity.jsx';
-import Analytics from './pages/Analytics.jsx';
-import EmailAccounts from './pages/EmailAccounts.jsx';
-import TimeZoneSettings from './pages/TimeZoneSettings.jsx';
-import Suppression from './pages/Suppression.jsx';
-import GeneralSettings from './pages/GeneralSettings.jsx';
-import AdminOverview from './pages/admin/AdminOverview.jsx';
-import AdminUsers from './pages/admin/AdminUsers.jsx';
-import AdminSettings from './pages/admin/AdminSettings.jsx';
-import { Lock } from 'lucide-react';
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const Contacts = lazy(() => import('./pages/Contacts.jsx'));
+const Lists = lazy(() => import('./pages/Lists.jsx'));
+const ListDetail = lazy(() => import('./pages/ListDetail.jsx'));
+const Templates = lazy(() => import('./pages/Templates.jsx'));
+const TemplateEditor = lazy(() => import('./pages/TemplateEditor.jsx'));
+const Campaigns = lazy(() => import('./pages/Campaigns.jsx'));
+const CampaignWizard = lazy(() => import('./pages/CampaignWizard.jsx'));
+const CampaignDetail = lazy(() => import('./pages/CampaignDetail.jsx'));
+const ScheduledEmails = lazy(() => import('./pages/ScheduledEmails.jsx'));
+const EmailActivity = lazy(() => import('./pages/EmailActivity.jsx'));
+const Analytics = lazy(() => import('./pages/Analytics.jsx'));
+const EmailAccounts = lazy(() => import('./pages/EmailAccounts.jsx'));
+const TimeZoneSettings = lazy(() => import('./pages/TimeZoneSettings.jsx'));
+const Suppression = lazy(() => import('./pages/Suppression.jsx'));
+const GeneralSettings = lazy(() => import('./pages/GeneralSettings.jsx'));
+const AdminOverview = lazy(() => import('./pages/admin/AdminOverview.jsx'));
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers.jsx'));
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings.jsx'));
+import { Lock, Compass } from 'lucide-react';
+
+function NotFound() {
+  return (
+    <div className="card max-w-md mx-auto mt-16 p-8 text-center">
+      <div className="mx-auto h-12 w-12 rounded-full bg-slate-100 grid place-items-center"><Compass size={20} className="text-slate-500" /></div>
+      <h2 className="mt-3 text-[16px]">Page not found</h2>
+      <p className="text-[13px] text-muted mt-1">The page you are looking for does not exist or has moved.</p>
+      <Link to="/" className="btn-primary mt-4 inline-flex">Go to dashboard</Link>
+    </div>
+  );
+}
 
 function Protected({ children }) {
   const { user, loading } = useAuth();
@@ -59,6 +71,7 @@ function Home() {
 export default function App() {
   const { user } = useAuth();
   return (
+    <Suspense fallback={<div className="h-screen grid place-items-center"><Spinner /></div>}>
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <Login register />} />
@@ -85,8 +98,9 @@ export default function App() {
         <Route path="timezones" element={<Gate mod="timezones"><TimeZoneSettings /></Gate>} />
         <Route path="suppression" element={<Gate mod="suppression"><Suppression /></Gate>} />
         <Route path="settings" element={<GeneralSettings />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }

@@ -51,16 +51,16 @@ function Sidebar({ collapsed, onNavigate }) {
     .filter((g) => g.items.length);
   const pill = useLiquidPill(navRef, { axis: 'y', deps: [loc.pathname, collapsed, groups.length] });
   return (
-    <nav ref={navRef} className="relative flex-1 overflow-y-auto px-3 pb-3">
+    <nav ref={navRef} className="relative flex-1 overflow-y-auto mf-nav-scroll px-2 pb-2">
       <LiquidPill box={pill} axis="y" inset={4} tone="blue" />
       {groups.map((g) => (
-        <div key={g.section} className="mt-4 first:mt-2">
-          {!collapsed && <div className="px-3 mb-1 text-[11px] font-semibold tracking-wider uppercase text-slate-300/80">{g.section}</div>}
+        <div key={g.section} className="mt-2.5 first:mt-1">
+          {!collapsed && <div className="px-2.5 mb-0.5 text-[10px] font-semibold tracking-wider uppercase text-slate-500">{g.section}</div>}
           {collapsed && <div className="mx-3 my-2 border-t border-white/15" />}
           {g.items.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} onClick={onNavigate} title={collapsed ? label : undefined}
-              className={({ isActive }) => `relative z-10 flex items-center gap-2.5 rounded-xl px-3 py-2.5 mb-0.5 text-[13.5px] font-medium transition-colors duration-200 ${isActive ? '!text-white font-semibold' : 'text-slate-300 hover:bg-white/[.07] hover:text-white'} ${collapsed ? 'justify-center' : ''}`}>
-              <Icon size={17} className="shrink-0" />
+              className={({ isActive }) => `relative z-10 flex items-center gap-2.5 rounded-xl px-2.5 py-[7px] mb-px text-[13px] font-medium transition-colors duration-200 ${isActive ? '!text-white font-semibold' : 'text-slate-300 hover:bg-white/[.07] hover:text-white'} ${collapsed ? 'justify-center' : ''}`}>
+              <Icon size={16} className="shrink-0" />
               {!collapsed && <span className="truncate">{label}</span>}
             </NavLink>
           ))}
@@ -71,10 +71,10 @@ function Sidebar({ collapsed, onNavigate }) {
 }
 
 const Logo = ({ collapsed, onToggle }) => (
-  <div className={`flex items-center gap-3 px-4 pt-5 pb-3 ${collapsed ? 'justify-center px-2' : ''}`}>
-    <div className="h-11 w-11 shrink-0 rounded-2xl bg-[linear-gradient(135deg,#3b82f6,#1d4ed8)] grid place-items-center shadow-[0_8px_22px_rgba(37,99,235,.55),inset_0_1px_0_rgba(255,255,255,.45)]"><Mail size={22} className="text-white" /></div>
-    {!collapsed && <div className="min-w-0 flex-1 leading-tight"><div className="font-bold text-[18px] tracking-tight text-white">MailFlow</div><div className="text-[10.5px] text-slate-300/80 truncate">Smart Email. Big Impact.</div></div>}
-    {!collapsed && onToggle && <button onClick={onToggle} aria-label="Collapse sidebar" className="mf-icon-btn !h-8 !w-8"><PanelLeftClose size={15} /></button>}
+  <div className={`flex items-center gap-2.5 px-3 pt-3.5 pb-2 ${collapsed ? 'justify-center px-2' : ''}`}>
+    <div className="h-9 w-9 shrink-0 rounded-xl bg-[linear-gradient(180deg,#2f63e6,#1e4fc9)] grid place-items-center border border-white/15 shadow-[0_2px_8px_rgba(0,0,0,.4)]"><Mail size={18} className="text-white" /></div>
+    {!collapsed && <div className="min-w-0 flex-1 leading-tight"><div className="font-bold text-[16px] tracking-tight text-white">MailFlow</div><div className="text-[10px] text-slate-400 truncate">Smart Email. Big Impact.</div></div>}
+    {!collapsed && onToggle && <button onClick={onToggle} aria-label="Collapse sidebar" className="mf-icon-btn !h-7 !w-7"><PanelLeftClose size={15} /></button>}
   </div>
 );
 
@@ -105,20 +105,16 @@ export default function AppLayout() {
   }, [loc.pathname]);
 
   return (
-    <div className="h-full flex relative isolate lg:p-3 lg:gap-3">
-      <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="mf-blob absolute -top-32 -left-24 h-[560px] w-[560px] bg-[radial-gradient(circle_at_40%_40%,#2563eb,transparent_70%)] opacity-50 blur-3xl" />
-        <div className="mf-blob b absolute top-[6%] right-[-6%] h-[520px] w-[520px] bg-[radial-gradient(circle_at_40%_40%,#7c3aed,transparent_70%)] opacity-30 blur-3xl" />
-        <div className="mf-blob absolute bottom-[-14%] left-[30%] h-[560px] w-[640px] bg-[radial-gradient(circle_at_50%_40%,#0ea5e9,transparent_70%)] opacity-25 blur-3xl" style={{ animationDelay: '-12s' }} />
-        <div className="mf-noise absolute inset-0" />
-      </div>
+    <div className="h-full flex relative isolate lg:p-2 lg:gap-2">
       {/* desktop sidebar (fixed width, collapsible) */}
-      <aside className={`hidden lg:flex flex-col mf-glass-sidebar rounded-[28px] shrink-0 transition-[width] duration-200 ${collapsed ? 'w-[76px]' : 'w-[262px]'}`}>
+      <aside className={`hidden lg:flex flex-col mf-glass-sidebar rounded-2xl shrink-0 transition-[width] duration-200 ${collapsed ? 'w-[64px]' : 'w-[224px]'}`}>
         <Logo collapsed={collapsed} onToggle={() => setCollapsed(true)} />
         <Sidebar collapsed={collapsed} />
-        <button className={`m-3 mf-icon-btn !flex items-center !w-auto !rounded-2xl gap-2 text-[13px] font-medium ${collapsed ? '' : 'justify-start px-4'}`} onClick={() => setCollapsed((c) => !c)}>
-          {collapsed ? <PanelLeftOpen size={16} /> : <><PanelLeftClose size={16} /> Collapse</>}
-        </button>
+        <div className={`p-2 flex ${collapsed ? 'justify-center' : ''}`}>
+          <button className={`mf-icon-btn !flex items-center gap-2 text-[13px] font-medium ${collapsed ? '!rounded-xl justify-center' : '!w-full !rounded-2xl justify-start px-4'}`} onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+            {collapsed ? <PanelLeftOpen size={16} /> : <><PanelLeftClose size={16} /> Collapse</>}
+          </button>
+        </div>
       </aside>
 
       {/* mobile drawer */}
@@ -133,14 +129,14 @@ export default function AppLayout() {
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-[68px] flex items-center gap-3 px-3 sm:px-5 shrink-0">
+        <header className="h-14 flex items-center gap-2.5 px-3 sm:px-4 shrink-0">
           <button className="lg:hidden mf-icon-btn" onClick={() => setDrawer(true)} aria-label="Open menu"><Menu size={18} /></button>
 
           <div className="flex-1" />
-          {can('campaigns') && <button className="btn-primary !rounded-full !px-5 !py-2.5 !text-[14px] !font-semibold hidden sm:inline-flex" onClick={() => nav('/campaigns/new')}><Plus size={16} /> New Campaign</button>}
+          {can('campaigns') && <button className="btn-primary !rounded-full !px-4 !py-1.5 !text-[13px] !font-semibold hidden sm:inline-flex" onClick={() => nav('/campaigns/new')}><Plus size={15} /> New Campaign</button>}
 
           <Dropdown button={
-            <button className="mf-icon-btn relative" aria-label="Notifications"><Bell size={18} />{(notes.data.length > 0 || notes.running > 0) && <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-blue-400 shadow-[0_0_8px_#60a5fa]" />}</button>}>
+            <button className="mf-icon-btn relative" aria-label="Notifications"><Bell size={16} />{(notes.data.length > 0 || notes.running > 0) && <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-blue-400 " />}</button>}>
             <div className="px-3 py-2 text-xs font-semibold">Notifications</div>
             {notes.running > 0 && <div className="px-3 py-1.5 text-[13px] text-emerald-700">{notes.running} campaign(s) sending now</div>}
             {notes.data.length === 0 && notes.running === 0 && <div className="px-3 py-4 text-[13px] text-muted">You're all caught up.</div>}
@@ -155,8 +151,8 @@ export default function AppLayout() {
           </Dropdown>
 
           <Dropdown button={
-            <button className="flex items-center gap-2.5 rounded-full pl-1 pr-2 py-1 hover:bg-white/10 transition-colors">
-              <span className="h-10 w-10 rounded-full bg-[linear-gradient(135deg,#3b82f6,#1d4ed8)] text-white grid place-items-center text-sm font-bold shadow-[0_4px_14px_rgba(37,99,235,.5)]">{user?.name?.[0]?.toUpperCase()}</span>
+            <button className="flex items-center gap-2.5 rounded-full pl-1 pr-2 py-1 border border-white/10 bg-white/[.03] hover:bg-white/[.06] transition-colors">
+              <span className="h-8 w-8 rounded-full bg-[linear-gradient(180deg,#2f63e6,#1e4fc9)] border border-white/15 text-white grid place-items-center text-[13px] font-bold">{user?.name?.[0]?.toUpperCase()}</span>
               <span className="hidden sm:block text-left leading-tight"><span className="flex items-center gap-1 text-[13px] font-medium">{user?.name}{isSuperAdmin && <span className="badge bg-violet-500/25 text-violet-200 !px-1.5 !py-0 text-[9.5px]">ADMIN</span>}</span><span className="block text-[11px] text-muted">{user?.email}</span></span>
               <ChevronDown size={13} className="text-muted" />
             </button>}>
@@ -165,7 +161,7 @@ export default function AppLayout() {
           </Dropdown>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-3 sm:px-5 pb-5">
+        <main className="flex-1 overflow-y-auto px-3 sm:px-4 pb-4">
           <div className="max-w-[1400px] mx-auto"><Outlet /></div>
         </main>
       </div>

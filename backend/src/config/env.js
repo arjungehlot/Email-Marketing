@@ -40,3 +40,23 @@ if (!parsed.success) {
 
 export const env = parsed.data;
 export const isProd = env.NODE_ENV === 'production';
+
+// Refuse to start in production with placeholder secrets or an unsafe public configuration.
+if (isProd) {
+  const problems = [];
+  const weak = (v) => /change-me|changeme|secret|password/i.test(v) || v.length < 32;
+  if (weak(env.JWT_SECRET)) problems.push('JWT_SECRET must be a random string of at least 32 characters');
+  if (/^0+$/.test(env.ENCRYPTION_KEY)) problems.push('ENCRYPTION_KEY is still the all-zero placeholder');
+  if (weak(env.LINK_SIGNING_SECRET)) problems.push('LINK_SIGNING_SECRET must be a random string of at least 32 characters');
+  if (weak(env.WEBHOOK_SECRET)) problems.push('WEBHOOK_SECRET must be a random string of at least 32 characters');
+  if (/localhost|127\.0\.0\.1/.test(env.PUBLIC_API_URL)) problems.push('PUBLIC_API_URL must be your public https URL (it is embedded in every tracking and unsubscribe link)');
+  if (!/^https:\/\//.test(env.PUBLIC_API_URL)) problems.push('PUBLIC_API_URL must use https://');
+  if (/localhost|127\.0\.0\.1/.test(env.CLIENT_URL)) problems.push('CLIENT_URL must be your real frontend origin');
+  if (problems.length) {
+    console.error('Unsafe production configuration:');
+    for (const p of problems) console.error(` - ${p}`);
+    process.exit(1);
+  }
+  if (env.EMAIL_DEMO_MODE) console.warn('WARNING: EMAIL_DEMO_MODE=true in production, the Demo provider delivers nothing.');
+}
+
