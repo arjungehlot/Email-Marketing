@@ -185,7 +185,7 @@ body.dg .ring-white\/10, body.dg .ring-white\/15 { --tw-ring-color:rgba(255,255,
 .mf-glass-pill { background: linear-gradient(160deg, rgba(147,197,253,.38), rgba(59,130,246,.16) 55%, rgba(96,165,250,.28)); border:1px solid rgba(147,197,253,.5); box-shadow: 0 8px 22px rgba(37,99,235,.35), inset 0 1px 0 rgba(255,255,255,.5), inset 0 -6px 12px rgba(59,130,246,.2); }
 .mf-glass-pill-blue { background: linear-gradient(180deg,#2f63e6,#1e4fc9); border:1px solid rgba(255,255,255,.14); box-shadow: 0 4px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.18); }
 .mf-glass-thumb { background: radial-gradient(circle at 30% 25%, #fff 0%, rgba(255,255,255,.9) 55%, rgba(191,219,254,.95) 100%); border:1px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,.45), 0 0 12px rgba(96,165,250,.45), inset 0 1px 1px #fff, inset 0 -3px 5px rgba(96,165,250,.35); }
-.mf-glass-sidebar { background: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.16); box-shadow: 0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14); }
+.mf-glass-sidebar { background: linear-gradient(180deg, #131c36, #0a1124); border:1px solid rgba(255,255,255,.16); box-shadow: 0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14); }
 .mf-glass-bar { background: transparent; }
 .mf-seg { background: rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.13); box-shadow: inset 0 2px 6px rgba(0,0,0,.3); }
 .mf-icon-btn { display:grid; place-items:center; height:34px; width:34px; border-radius:999px; background: rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.1); color:#cbd5e1; transition: background .2s; }
@@ -256,3 +256,6 @@ body.dg .mf-drawer-in { border-radius: 18px; }
 .lg-card-sheen { background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); animation: lg-card-sheen 1.3s ease-out 1.0s both; z-index: 2; }
 .lg-card > *:not(.lg-card-sheen) { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .lg-panel-in, .lg-rev, .lg-card, .lg-card-sheen { animation: none !important; } }
+
+@keyframes mf-drawer-left { from { transform: translateX(-100%); } 60% { transform: translateX(8px); } to { transform: none; } }
+.mf-drawer-left { animation: mf-drawer-left .45s cubic-bezier(.22,.9,.3,1) both; }

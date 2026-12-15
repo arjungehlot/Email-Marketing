@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { LiquidPill, useLiquidPill } from '../common/glass.jsx';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -27,6 +27,47 @@ const NAV = [
     { to: '/settings', mod: 'settings', label: 'General Settings', icon: Settings },
   ] },
 ];
+
+/** Pages are code-split; fetch them in the background so switching pages from the sidebar is instant. */
+const PRELOAD = [
+    () => import('../../pages/Dashboard.jsx'),
+    () => import('../../pages/Contacts.jsx'),
+    () => import('../../pages/Lists.jsx'),
+    () => import('../../pages/ListDetail.jsx'),
+    () => import('../../pages/Templates.jsx'),
+    () => import('../../pages/TemplateEditor.jsx'),
+    () => import('../../pages/Campaigns.jsx'),
+    () => import('../../pages/CampaignWizard.jsx'),
+    () => import('../../pages/CampaignDetail.jsx'),
+    () => import('../../pages/ScheduledEmails.jsx'),
+    () => import('../../pages/EmailActivity.jsx'),
+    () => import('../../pages/Analytics.jsx'),
+    () => import('../../pages/EmailAccounts.jsx'),
+    () => import('../../pages/TimeZoneSettings.jsx'),
+    () => import('../../pages/Suppression.jsx'),
+    () => import('../../pages/GeneralSettings.jsx'),
+    () => import('../../pages/admin/AdminOverview.jsx'),
+    () => import('../../pages/admin/AdminUsers.jsx'),
+    () => import('../../pages/admin/AdminSettings.jsx'),
+];
+function usePreloadPages() {
+  useEffect(() => {
+    const run = () => PRELOAD.forEach((load, i) => setTimeout(() => load().catch(() => {}), i * 120));
+    const id = window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 3000 }) : setTimeout(run, 1500);
+    return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id));
+  }, []);
+}
+
+function PageFallback() {
+  return (
+    <div className="animate-pulse space-y-3 pt-1" aria-busy="true">
+      <div className="h-6 w-48 rounded-lg bg-white/[.06]" />
+      <div className="h-4 w-72 rounded bg-white/[.04]" />
+      <div className="grid sm:grid-cols-3 gap-3 pt-3">{[0, 1, 2].map((i) => <div key={i} className="h-24 rounded-2xl bg-white/[.04]" />)}</div>
+      <div className="h-64 rounded-2xl bg-white/[.04]" />
+    </div>
+  );
+}
 
 function useOutside(ref, cb) {
   useEffect(() => {
@@ -98,6 +139,7 @@ export default function AppLayout() {
   const [drawer, setDrawer] = useState(false);
   const [notes, setNotes] = useState({ data: [], running: 0 });
 
+  usePreloadPages();
   useEffect(() => { document.body.classList.add('dg'); return () => document.body.classList.remove('dg'); }, []);
   useEffect(() => setDrawer(false), [loc.pathname]);
   useEffect(() => {
@@ -120,11 +162,11 @@ export default function AppLayout() {
       {/* mobile drawer */}
       {drawer && (
         <div className="lg:hidden fixed inset-0 z-40 flex">
-          <div className="w-[270px] mf-glass-sidebar flex flex-col shadow-xl rounded-r-[28px]">
+          <div className="w-[270px] max-w-[85vw] mf-glass-sidebar flex flex-col shadow-xl rounded-r-[24px] mf-drawer-left">
             <Logo />
             <Sidebar onNavigate={() => setDrawer(false)} />
           </div>
-          <div className="flex-1 bg-[#020617]/60 backdrop-blur-sm" onClick={() => setDrawer(false)} />
+          <div className="flex-1 bg-black/60" onClick={() => setDrawer(false)} />
         </div>
       )}
 
@@ -162,7 +204,7 @@ export default function AppLayout() {
         </header>
 
         <main className="flex-1 overflow-y-auto px-3 sm:px-4 pb-4">
-          <div className="max-w-[1400px] mx-auto"><Outlet /></div>
+          <div className="max-w-[1400px] mx-auto"><Suspense fallback={<PageFallback />}><Outlet /></Suspense></div>
         </main>
       </div>
     </div>

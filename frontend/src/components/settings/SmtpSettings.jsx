@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Check, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, Lock, Plug, Send, Server, ShieldCheck, Trash2, X, XCircle } from 'lucide-react';
+import { AlertTriangle, AtSign, Check, CheckCircle2, Eye, EyeOff, Gauge, Hash, KeyRound, Loader2, Lock, Mail, Plug, Reply, Send, Server, ShieldCheck, Trash2, User, UserCheck, X, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api, { errMsg } from '../../services/api.js';
 import { useFetch } from '../../hooks/index.js';
@@ -18,6 +18,8 @@ const PRESETS = [
 ];
 const EMPTY = { preset: 'custom', host: '', port: 587, secure: false, username: '', secret: '', senderName: '', senderEmail: '', replyTo: '', dailyLimit: 500 };
 const STEPS = [['connect', 'Reaching the mail server'], ['tls', 'Securing the connection'], ['auth', 'Signing in']];
+/** Input with a leading icon (icon sits above the input background). */
+const Ico = ({ icon: Icon, children }) => <div className="relative"><Icon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 pointer-events-none" />{children}</div>;
 const emailRe = /^\S+@\S+\.\S+$/;
 const presetFor = (host) => PRESETS.find((p) => p.host && p.host === host)?.id || 'custom';
 
@@ -40,25 +42,32 @@ function SuccessModal({ info, account, onClose }) {
     setSending(true); setSent(null);
     try { const { data } = await api.post(`/email-accounts/${account._id}/test-email`, { to }); setSent({ ok: true, message: data.message }); } catch (e) { setSent({ ok: false, message: errMsg(e) }); } finally { setSending(false); }
   };
-  const rows = [['Server', `${account.host}:${account.port}`], ['Security', account.secure ? 'SSL/TLS' : 'STARTTLS / plain'], ['Username', account.username || '—'], ['Sender', account.senderName ? `${account.senderName} <${account.senderEmail}>` : account.senderEmail]];
+  const rows = [['Server', `${account.host}:${account.port}`], ['Security', account.secure ? 'SSL/TLS' : 'STARTTLS / plain'], ['Username', account.username || '—'], ['Sender', account.senderName ? <>{account.senderName}<br /><span className="text-muted font-normal">{account.senderEmail}</span></> : account.senderEmail]];
+  const rowIcons = [Server, ShieldCheck, User, Mail];
   return (
-    <Modal center open onClose={onClose} width="max-w-md" title="SMTP connection" footer={<button className="btn-primary px-6" onClick={onClose}>Done</button>}>
-      <div className="text-center pt-2">
-        <div className="mx-auto h-20 w-20 rounded-full bg-green-50 grid place-items-center mf-pop mf-ring">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path className="mf-draw" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+    <Modal center open onClose={onClose} width="max-w-xl" title="SMTP connection" footer={<button className="btn-primary px-8" onClick={onClose}>Done</button>}>
+      <div className="relative text-center pt-8 pb-5 -mx-5 -mt-5 px-5 bg-[radial-gradient(ellipse_at_top,rgba(34,197,94,.18),transparent_70%)]">
+        <div className="mx-auto h-20 w-20 rounded-full bg-green-500/15 border border-green-400/30 grid place-items-center mf-pop mf-ring">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path className="mf-draw" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         </div>
-        <h3 className="text-[19px] font-semibold mt-4">Connected successfully!</h3>
-        <p className="text-[13px] text-muted mt-1">Your SMTP account is set up and ready to send campaigns.</p>
-        <p className="text-[12px] text-green-700 bg-green-50 rounded-lg px-3 py-2 mt-3">{info.message}</p>
+        <h3 className="text-[21px] font-semibold mt-4">Connected successfully!</h3>
+        <p className="text-[13.5px] text-muted mt-1">Your SMTP account is set up and ready to send campaigns.</p>
+        <p className="flex items-center justify-center gap-2 text-[12.5px] text-green-300 bg-green-500/10 border border-green-400/20 rounded-xl px-3.5 py-2 mt-3 text-left"><CheckCircle2 size={14} className="shrink-0" /><span>{info.message}</span></p>
       </div>
-      <dl className="mt-4 rounded-lg border border-line divide-y divide-line text-[13px]">
-        {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4 px-3 py-2"><dt className="text-muted">{k}</dt><dd className="font-medium text-right break-all">{v}</dd></div>)}
+      <dl className="mt-1 rounded-xl border border-line divide-y divide-line text-[13px] overflow-hidden">
+        {rows.map(([k, v], i) => { const I = rowIcons[i] || Server; return (
+          <div key={k} className="flex items-center gap-3 px-3.5 py-2.5 bg-white/[.02]">
+            <span className="h-8 w-8 rounded-lg bg-blue-500/10 text-blue-300 grid place-items-center shrink-0"><I size={15} /></span>
+            <dt className="text-muted w-20 shrink-0">{k}</dt><dd className="font-medium text-right flex-1 min-w-0 [overflow-wrap:anywhere]">{v}</dd>
+          </div>); })}
       </dl>
-      <div className="mt-4">
+      <div className="mt-5">
         <label className="label">Send a test email (optional)</label>
-        <div className="flex gap-2"><input className="input" type="email" placeholder="you@company.com" value={to} onChange={(e) => setTo(e.target.value)} />
-          <button className="btn-outline" disabled={!emailRe.test(to) || sending} onClick={sendTest}>{sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Send</button></div>
-        {sent && <p className={`text-[12px] mt-2 flex items-start gap-1.5 ${sent.ok ? 'text-green-700' : 'text-red-600'}`}>{sent.ok ? <CheckCircle2 size={14} className="mt-0.5 shrink-0" /> : <XCircle size={14} className="mt-0.5 shrink-0" />}{sent.message}</p>}
+        <div className="flex gap-2">
+          <div className="relative flex-1"><AtSign size={15} className="absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 pointer-events-none" /><input className="input pl-9" type="email" placeholder="you@company.com" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+          <button className="btn-primary" disabled={!emailRe.test(to) || sending} onClick={sendTest}>{sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Send test</button>
+        </div>
+        {sent && <p className={`text-[12px] mt-2 flex items-start gap-1.5 ${sent.ok ? 'text-green-400' : 'text-red-400'}`}>{sent.ok ? <CheckCircle2 size={14} className="mt-0.5 shrink-0" /> : <XCircle size={14} className="mt-0.5 shrink-0" />}{sent.message}</p>}
       </div>
     </Modal>
   );
@@ -156,8 +165,8 @@ export default function SmtpSettings() {
 
             <section className="grid sm:grid-cols-[1fr_110px] gap-3">
               <div className="sm:col-span-2"><label className="label">2. Server</label></div>
-              <Field label="SMTP host" error={errs.host}><input className="input" placeholder="smtp.example.com" value={f.host} onChange={(e) => set({ host: e.target.value, preset: presetFor(e.target.value.trim()) })} /></Field>
-              <Field label="Port" error={errs.port}><input className="input" type="number" value={f.port} onChange={(e) => setPort(e.target.value)} /></Field>
+              <Field label="SMTP host" error={errs.host}><Ico icon={Server}><input className="input pl-9" placeholder="smtp.example.com" value={f.host} onChange={(e) => set({ host: e.target.value, preset: presetFor(e.target.value.trim()) })} /></Ico></Field>
+              <Field label="Port" error={errs.port}><Ico icon={Hash}><input className="input pl-9" type="number" value={f.port} onChange={(e) => setPort(e.target.value)} /></Ico></Field>
               <div className="sm:col-span-2 flex flex-wrap items-center gap-x-4 gap-y-2 -mt-1">
                 <label className="inline-flex items-center gap-2 text-[13px] cursor-pointer"><input type="checkbox" checked={f.secure} onChange={(e) => set({ secure: e.target.checked })} /> Use SSL/TLS from the start</label>
                 <span className="text-[12px] text-muted flex items-center gap-1.5">Quick ports:
@@ -167,20 +176,20 @@ export default function SmtpSettings() {
 
             <section className="grid sm:grid-cols-2 gap-3">
               <div className="sm:col-span-2"><label className="label">3. Login</label></div>
-              <Field label="Username"><input className="input" autoComplete="off" placeholder="Usually your full email address" value={f.username} onChange={(e) => set({ username: e.target.value })} /></Field>
+              <Field label="Username"><Ico icon={User}><input className="input pl-9" autoComplete="off" placeholder="Usually your full email address" value={f.username} onChange={(e) => set({ username: e.target.value })} /></Ico></Field>
               <Field label="Password / app password" error={errs.secret} hint={hasStoredPw ? 'Leave blank to keep the saved password. It is encrypted and never shown again.' : 'Encrypted on the server and never shown again.'}>
-                <div className="relative"><KeyRound size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input className="input pl-8 pr-9" type={showPw ? 'text' : 'password'} autoComplete="new-password" placeholder={hasStoredPw ? '•••••••• (saved)' : ''} value={f.secret} onChange={(e) => set({ secret: e.target.value })} />
-                  <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 grid place-items-center text-slate-400 hover:text-slate-700" aria-label={showPw ? 'Hide password' : 'Show password'}>{showPw ? <EyeOff size={14} /> : <Eye size={14} />}</button></div>
+                <div className="relative"><Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 pointer-events-none" />
+                  <input className="input pl-9 pr-9" type={showPw ? 'text' : 'password'} autoComplete="new-password" placeholder={hasStoredPw ? '•••••••• (saved)' : ''} value={f.secret} onChange={(e) => set({ secret: e.target.value })} />
+                  <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute right-1.5 top-1/2 -translate-y-1/2 z-10 h-7 w-7 grid place-items-center text-slate-400 hover:text-slate-700" aria-label={showPw ? 'Hide password' : 'Show password'}>{showPw ? <EyeOff size={14} /> : <Eye size={14} />}</button></div>
               </Field>
             </section>
 
             <section className="grid sm:grid-cols-2 gap-3">
               <div className="sm:col-span-2"><label className="label">4. Sender</label></div>
-              <Field label="From name"><input className="input" placeholder="Acme Inc" value={f.senderName} onChange={(e) => set({ senderName: e.target.value })} /></Field>
-              <Field label="From email *" error={errs.senderEmail}><input className="input" type="email" placeholder="hello@yourdomain.com" value={f.senderEmail} onChange={(e) => setSender(e.target.value)} /></Field>
-              <Field label="Reply-to email (optional)" error={errs.replyTo}><input className="input" type="email" value={f.replyTo} onChange={(e) => set({ replyTo: e.target.value })} /></Field>
-              <Field label="Daily sending limit" hint="0 = unlimited. Check your provider's limit (Gmail ≈ 500/day)."><input className="input" type="number" min="0" value={f.dailyLimit} onChange={(e) => set({ dailyLimit: e.target.value })} /></Field>
+              <Field label="From name"><Ico icon={UserCheck}><input className="input pl-9" placeholder="Acme Inc" value={f.senderName} onChange={(e) => set({ senderName: e.target.value })} /></Ico></Field>
+              <Field label="From email *" error={errs.senderEmail}><Ico icon={Mail}><input className="input pl-9" type="email" placeholder="hello@yourdomain.com" value={f.senderEmail} onChange={(e) => setSender(e.target.value)} /></Ico></Field>
+              <Field label="Reply-to email (optional)" error={errs.replyTo}><Ico icon={Reply}><input className="input pl-9" type="email" value={f.replyTo} onChange={(e) => set({ replyTo: e.target.value })} /></Ico></Field>
+              <Field label="Daily sending limit" hint="0 = unlimited. Check your provider's limit (Gmail ≈ 500/day)."><Ico icon={Gauge}><input className="input pl-9" type="number" min="0" value={f.dailyLimit} onChange={(e) => set({ dailyLimit: e.target.value })} /></Ico></Field>
             </section>
 
             <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-line">

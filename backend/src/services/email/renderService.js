@@ -17,10 +17,12 @@ export function variablesFor(contact, extra = {}) {
   };
 }
 
-/** Replace {{variable}} placeholders. HTML mode escapes values, so contact data can't inject markup. */
+/** Replace {{variable}} placeholders. Use {{firstName|there}} to give a fallback when the value is empty.
+ *  HTML mode escapes values, so contact data can't inject markup. */
 export function renderVars(template, vars, { html = false } = {}) {
-  return String(template || '').replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_m, key) => {
-    const v = vars[key] ?? '';
+  return String(template || '').replace(/\{\{\s*([\w.]+)\s*(?:\|\s*([^{}]*?)\s*)?\}\}/g, (_m, key, fallback) => {
+    const raw = vars[key];
+    const v = raw === undefined || raw === null || String(raw).trim() === '' ? (fallback ?? '') : raw;
     return html ? escapeHtml(v) : String(v);
   });
 }
