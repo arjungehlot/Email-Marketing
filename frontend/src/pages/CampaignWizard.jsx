@@ -202,7 +202,7 @@ export default function CampaignWizard() {
           <div className="grid xl:grid-cols-2 gap-5">
             <div className="space-y-3">
               <Field label="Choose a template"><select className="input" value={form.templateId} onChange={(e) => pickTemplate(e.target.value)}><option value="">— Start from scratch —</option>{tpls?.data.map((t) => <option key={t._id} value={t._id}>{t.name} · {t.category}</option>)}</select></Field>
-              <Field label="Subject *"><input className="input" value={form.subject} onChange={(e) => set({ subject: e.target.value })} placeholder="Hello {{firstName}}…" /></Field>
+              <Field label="Subject *"><input className="input" value={form.subject} onChange={(e) => set({ subject: e.target.value })} placeholder="Hello {{firstName|there}}…" /></Field>
               <Field label="Email HTML *" hint="Edits here only change this campaign, not the saved template.">
                 <textarea spellCheck={false} className="input font-mono text-[12px] leading-5 h-72" value={form.htmlBody} onChange={(e) => set({ htmlBody: e.target.value })} /></Field>
               <div className="flex flex-wrap items-center gap-1.5 text-[12px]"><span className="text-muted">Variables:</span>{VARIABLES.map((v) => <code key={v} className="badge bg-slate-100 text-slate-700">{`{{${v}}}`}</code>)}</div>

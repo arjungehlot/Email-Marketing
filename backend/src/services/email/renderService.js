@@ -60,8 +60,9 @@ export function buildMessage({ campaign, contact, user, jobId, forTest = false }
   const settings = user.settings || {};
 
   let html = renderVars(campaign.htmlBody, vars, { html: true });
+  const plain = html.includes('<!--mf-plain-->');
   const address = [settings.companyName, settings.companyAddress].filter(Boolean).join(' · ');
-  const footer = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px"><tr><td align="center" style="font:12px/1.5 Arial,sans-serif;color:#64748B;padding:16px">${address ? escapeHtml(address) + '<br>' : ''}You are receiving this email because you opted in. <a href="${unsub}" style="color:#64748B">Unsubscribe</a></td></tr></table>`;
+  const footer = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px"><tr><td align="${plain ? 'left' : 'center'}" style="font:12px/1.5 Arial,sans-serif;color:#64748B;padding:${plain ? '16px 0' : '16px'}">${address ? escapeHtml(address) + '<br>' : ''}You are receiving this email because you opted in. <a href="${unsub}" style="color:#64748B">Unsubscribe</a></td></tr></table>`;
   html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${footer}</body>`) : html + footer;
 
   if (!forTest && jobId) {

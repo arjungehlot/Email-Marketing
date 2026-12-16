@@ -59,7 +59,7 @@ export default function TemplateEditor() {
   const [acc, setAcc] = useState('');
 
   useEffect(() => {
-    if (id) api.get(`/templates/${id}`).then((r) => setT({ ...BLANK, ...r.data.data, attachments: r.data.data.attachments || [] })).catch((e) => { toast.error(errMsg(e)); nav('/templates'); }).finally(() => setLoading(false));
+    if (id) api.get(`/templates/${id}`).then((r) => { const d = r.data.data; setT({ ...BLANK, ...d, attachments: d.attachments || [], htmlBody: d.editorMode === 'visual' && d.visualBody ? wrapVisual(d.visualBody) : d.htmlBody }); }).catch((e) => { toast.error(errMsg(e)); nav('/templates'); }).finally(() => setLoading(false));
     api.get('/email-accounts').then((r) => { setAccounts(r.data.data.filter((a) => a.enabled)); }).catch(() => {});
   }, [id, nav]);
 
@@ -128,7 +128,7 @@ export default function TemplateEditor() {
               <Field label="Template name *"><input className="input" placeholder="e.g. Welcome email" value={t.name} onChange={(e) => set({ name: e.target.value })} /></Field>
               <Field label="Category"><input className="input" list="cats" value={t.category} onChange={(e) => set({ category: e.target.value })} /><datalist id="cats">{CATEGORIES.map((c) => <option key={c} value={c} />)}</datalist></Field>
               <div className="sm:col-span-2">
-                <Field label="Subject line"><input ref={subj} className="input" value={t.subject} onChange={(e) => set({ subject: e.target.value })} placeholder="Hello {{firstName}}, …" /></Field>
+                <Field label="Subject line"><input ref={subj} className="input" value={t.subject} onChange={(e) => set({ subject: e.target.value })} placeholder="Hello {{firstName|there}}, …" /></Field>
                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[12px]">
                   <span className="text-muted">Personalise:</span>
                   {VARIABLES.map((v) => <button key={v} type="button" className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 font-mono" onClick={() => insertSubject(`{{${v}}}`)}>{`{{${v}}}`}</button>)}

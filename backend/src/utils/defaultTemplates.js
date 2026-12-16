@@ -17,34 +17,34 @@ ${cta ? `<tr><td style="padding:8px 32px 28px;"><table role="presentation" cellp
 
 export const DEFAULT_TEMPLATES = [
   {
-    name: 'Business Introduction', category: 'Outreach', subject: 'Introducing {{companyName}} to your team, {{firstName}}',
-    htmlBody: layout({ preheader: 'A quick introduction', heading: 'Hello {{firstName}}, nice to meet you', paragraphs: ["I'm reaching out to introduce our company and how we help businesses like yours save time and grow.", 'We would love to learn more about what you are working on and see whether there is a fit.', 'Best regards,<br>The Team'], cta: 'Learn more' }),
-    textBody: "Hello {{firstName}},\n\nI'm reaching out to introduce our company and how we help businesses like yours.\n\nBest regards,\nThe Team",
+    name: 'Business Introduction', category: 'Outreach', subject: 'A quick introduction',
+    htmlBody: layout({ preheader: 'A quick introduction', heading: 'Hello {{firstName|there}}, nice to meet you', paragraphs: ["I'm reaching out to introduce our company and how we help businesses like yours save time and grow.", 'We would love to learn more about what you are working on and see whether there is a fit.', 'Best regards,<br>The Team'], cta: 'Learn more' }),
+    textBody: "Hello {{firstName|there}},\n\nI'm reaching out to introduce our company and how we help businesses like yours.\n\nBest regards,\nThe Team",
   },
   {
-    name: 'Follow-up Email', category: 'Outreach', subject: 'Following up, {{firstName}}',
-    htmlBody: layout({ preheader: 'Just checking in', heading: 'Just following up', paragraphs: ['Hi {{firstName}},', "I wanted to follow up on my previous message in case it got buried. I'd be glad to answer any questions.", 'Would you have 15 minutes this week for a quick call?'], cta: 'Pick a time' }),
-    textBody: 'Hi {{firstName}},\n\nI wanted to follow up on my previous message. Would you have 15 minutes this week for a quick call?',
+    name: 'Follow-up Email', category: 'Outreach', subject: 'Following up on my last email',
+    htmlBody: layout({ preheader: 'Just checking in', heading: 'Just following up', paragraphs: ['Hi {{firstName|there}},', "I wanted to follow up on my previous message in case it got buried. I'd be glad to answer any questions.", 'Would you have 15 minutes this week for a quick call?'], cta: 'Pick a time' }),
+    textBody: 'Hi {{firstName|there}},\n\nI wanted to follow up on my previous message. Would you have 15 minutes this week for a quick call?',
   },
   {
-    name: 'Product Promotion', category: 'Promotion', subject: 'A special offer for {{firstName}}',
-    htmlBody: layout({ preheader: 'Limited-time offer', heading: 'A special offer, just for you', paragraphs: ['Hi {{firstName}},', 'For a limited time you can enjoy an exclusive discount on our latest product. It is built to make your day easier.', 'This offer ends soon, so do not miss it.'], cta: 'Claim the offer', accent: '#16A34A' }),
-    textBody: 'Hi {{firstName}},\n\nFor a limited time you can enjoy an exclusive discount on our latest product.',
+    name: 'Product Promotion', category: 'Promotion', subject: 'A special offer for you',
+    htmlBody: layout({ preheader: 'Limited-time offer', heading: 'A special offer, just for you', paragraphs: ['Hi {{firstName|there}},', 'For a limited time you can enjoy an exclusive discount on our latest product. It is built to make your day easier.', 'This offer ends soon, so do not miss it.'], cta: 'Claim the offer', accent: '#16A34A' }),
+    textBody: 'Hi {{firstName|there}},\n\nFor a limited time you can enjoy an exclusive discount on our latest product.',
   },
   {
-    name: 'Meeting Request', category: 'Outreach', subject: 'Can we meet this week, {{firstName}}?',
-    htmlBody: layout({ preheader: 'A short meeting request', heading: 'Could we schedule a short meeting?', paragraphs: ['Hi {{firstName}},', "I'd like to set up a 20-minute meeting to discuss how we can work together with {{companyName}}.", 'Please choose whichever time suits you best.'], cta: 'Choose a time' }),
-    textBody: "Hi {{firstName}},\n\nI'd like to set up a 20-minute meeting to discuss how we can work together.",
+    name: 'Meeting Request', category: 'Outreach', subject: 'Can we meet this week?',
+    htmlBody: layout({ preheader: 'A short meeting request', heading: 'Could we schedule a short meeting?', paragraphs: ['Hi {{firstName|there}},', "I'd like to set up a 20-minute meeting to discuss how we can work together with {{companyName}}.", 'Please choose whichever time suits you best.'], cta: 'Choose a time' }),
+    textBody: "Hi {{firstName|there}},\n\nI'd like to set up a 20-minute meeting to discuss how we can work together.",
   },
   {
     name: 'Newsletter', category: 'Newsletter', subject: 'Your monthly update',
-    htmlBody: layout({ preheader: "What's new this month", heading: "What's new this month", paragraphs: ['Hi {{firstName}},', '<strong>Product news:</strong> we shipped several improvements based on your feedback.', '<strong>Tip of the month:</strong> save time by reusing your best templates.', '<strong>Coming soon:</strong> more integrations and reports.'], cta: 'Read the full update' }),
-    textBody: "Hi {{firstName}},\n\nWhat's new this month: product news, a tip of the month and what's coming soon.",
+    htmlBody: layout({ preheader: "What's new this month", heading: "What's new this month", paragraphs: ['Hi {{firstName|there}},', '<strong>Product news:</strong> we shipped several improvements based on your feedback.', '<strong>Tip of the month:</strong> save time by reusing your best templates.', '<strong>Coming soon:</strong> more integrations and reports.'], cta: 'Read the full update' }),
+    textBody: "Hi {{firstName|there}},\n\nWhat's new this month: product news, a tip of the month and what's coming soon.",
   },
   {
-    name: 'Welcome Email', category: 'Onboarding', subject: 'Welcome aboard, {{firstName}}!',
-    htmlBody: layout({ preheader: "We're glad you're here", heading: 'Welcome, {{firstName}}!', paragraphs: ["Thank you for joining us. We're excited to have you.", 'Here is how to get started: complete your profile, explore the dashboard and reach out if you need help.'], cta: 'Get started', accent: '#7C3AED' }),
-    textBody: "Welcome, {{firstName}}!\n\nThank you for joining us. Complete your profile, explore the dashboard and reach out if you need help.",
+    name: 'Welcome Email', category: 'Onboarding', subject: 'Welcome aboard!',
+    htmlBody: layout({ preheader: "We're glad you're here", heading: 'Welcome, {{firstName|there}}!', paragraphs: ["Thank you for joining us. We're excited to have you.", 'Here is how to get started: complete your profile, explore the dashboard and reach out if you need help.'], cta: 'Get started', accent: '#7C3AED' }),
+    textBody: "Welcome, {{firstName|there}}!\n\nThank you for joining us. Complete your profile, explore the dashboard and reach out if you need help.",
   },
 ];
 
