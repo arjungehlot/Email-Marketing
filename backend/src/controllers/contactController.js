@@ -6,7 +6,7 @@ import { env } from '../config/env.js';
 import { HttpError, asyncHandler, parsePagination, pageMeta, escapeRegex, parseSort, isEmail } from '../utils/helpers.js';
 import { isValidZone } from '../services/timezone/timezoneService.js';
 
-const FIELDS = ['firstName', 'lastName', 'email', 'company', 'phone', 'country', 'tags', 'timeZone'];
+const FIELDS = ['firstName', 'lastName', 'fullName', 'email', 'company', 'phone', 'country', 'tags', 'timeZone'];
 
 const ALLOWED_EXT = /\.(csv|xlsx)$/i;
 export const upload = multer({
@@ -154,25 +154,42 @@ async function readRows(file) {
   return { headers, data: rows.slice(1) };
 }
 
+// Headers are compared after dropping spaces, punctuation and case, so "First Name", "first_name*" and "FIRSTNAME" are the same.
 const GUESS = {
-  firstName: /^(first[\s_-]*name|firstname|given[\s_-]*name|fname|name)$/i,
-  lastName: /^(last[\s_-]*name|lastname|surname|family[\s_-]*name|lname)$/i,
-  email: /^(e[\s_-]*mail|email[\s_-]*address|mail)$/i,
-  company: /^(company|company[\s_-]*name|organi[sz]ation|business)$/i,
-  phone: /^(phone|mobile|telephone|tel|phone[\s_-]*number)$/i,
-  country: /^(country|nation)$/i,
-  tags: /^(tags?|labels?|segments?)$/i,
-  timeZone: /^(time[\s_-]*zone|timezone|tz)$/i,
+  firstName: /^(first(name)?|firstnames?|given(name)?|fname|forename|contactfirstname|personfirstname)$/,
+  lastName: /^(last(name)?|lastnames?|surname|familyname|lname|secondname|contactlastname)$/,
+  fullName: /^(name|fullname|contactname|contactperson|person|personname|customername|clientname|owner|ownername|prospectname|leadname)$/,
+  email: /^(e?mail|emailaddress|emailid|mailid|workemail|businessemail|contactemail)$/,
+  company: /^(company|companyname|organi[sz]ation|organi[sz]ationname|business|businessname|firm|employer|agency|agencyname)$/,
+  phone: /^(phone|phonenumber|mobile|mobilenumber|telephone|tel|contactnumber|whatsapp)$/,
+  country: /^(country|nation|countryname)$/,
+  tags: /^(tags?|labels?|segments?|category|categories)$/,
+  timeZone: /^(timezone|tz)$/,
 };
+const normHeader = (h) => String(h || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** "Aarav Kumar Sharma" -> { firstName: 'Aarav', lastName: 'Kumar Sharma' } */
+export function splitFullName(v) {
+  const t = String(v || '').trim().replace(/\s+/g, ' ');
+  if (!t || t.includes('@')) return { firstName: '', lastName: '' };
+  const i = t.indexOf(' ');
+  return i < 0 ? { firstName: t, lastName: '' } : { firstName: t.slice(0, i), lastName: t.slice(i + 1) };
+}
+export function guessMapping(headers) {
+  const mapping = {};
+  headers.forEach((h, i) => {
+    const n = normHeader(h);
+    for (const [field, re] of Object.entries(GUESS)) if (re.test(n) && !(field in mapping)) mapping[field] = i;
+  });
+  // a single full-name column is enough: it is split into first/last name on import
+  if ('fullName' in mapping && 'firstName' in mapping) delete mapping.fullName;
+  return mapping;
+}
 
 export const importPreview = asyncHandler(async (req, res) => {
   if (!req.file) throw new HttpError(400, 'Upload a .csv or .xlsx file');
   const { headers, data } = await readRows(req.file);
-  const mapping = {};
-  headers.forEach((h, i) => {
-    for (const [field, re] of Object.entries(GUESS)) if (re.test(h) && !(field in mapping)) mapping[field] = i;
-  });
-  res.json({ headers, sample: data.slice(0, 8), totalRows: data.length, suggestedMapping: mapping, fields: FIELDS });
+  res.json({ headers, sample: data.slice(0, 8), totalRows: data.length, suggestedMapping: guessMapping(headers), fields: FIELDS });
 });
 
 export const importContacts = asyncHandler(async (req, res) => {
@@ -226,10 +243,13 @@ export const importContacts = asyncHandler(async (req, res) => {
       }
       const customFields = {};
       for (const [k, i] of customCols) if (row[i]) customFields[k.slice(7)] = String(row[i]).slice(0, 500);
+      let firstName = get('firstName');
+      let lastName = get('lastName');
+      if (!firstName && !lastName && typeof mapping.fullName === 'number') ({ firstName, lastName } = splitFullName(get('fullName')));
       parsed.push({
         email,
-        firstName: get('firstName').slice(0, 100),
-        lastName: get('lastName').slice(0, 100),
+        firstName: firstName.slice(0, 100),
+        lastName: lastName.slice(0, 100),
         company: get('company').slice(0, 160),
         phone: get('phone').slice(0, 40),
         country: get('country').slice(0, 80),
@@ -239,7 +259,9 @@ export const importContacts = asyncHandler(async (req, res) => {
       });
     });
 
-    const existing = new Map((await Contact.find({ userId, email: { $in: parsed.map((p) => p.email) } }, { email: 1 }).lean()).map((c) => [c.email, c._id]));
+    const existingDocs = await Contact.find({ userId, email: { $in: parsed.map((p) => p.email) } }, { email: 1, firstName: 1, lastName: 1, company: 1, phone: 1, country: 1, timeZone: 1 }).lean();
+    const existing = new Map(existingDocs.map((c) => [c.email, c._id]));
+    const byEmail = new Map(existingDocs.map((c) => [c.email, c]));
     const ops = [];
     for (const p of parsed) {
       const sup = suppressed.get(p.email);
@@ -247,7 +269,13 @@ export const importContacts = asyncHandler(async (req, res) => {
       if (existing.has(p.email)) {
         if (duplicateStrategy === 'skip') {
           summary.duplicates++;
-          if (listId) ops.push({ updateOne: { filter: { _id: existing.get(p.email) }, update: { $addToSet: { lists: listId } } } });
+          // "skip" never overwrites, but it does fill details the existing contact is still missing (e.g. names added to the sheet later)
+          const ex = byEmail.get(p.email) || {};
+          const fill = {};
+          for (const k of ['firstName', 'lastName', 'company', 'phone', 'country', 'timeZone']) if (p[k] && !ex[k]) fill[k] = p[k];
+          const upd = { ...(Object.keys(fill).length ? { $set: fill } : {}), ...(listId ? { $addToSet: { lists: listId } } : {}) };
+          if (Object.keys(fill).length) summary.filled = (summary.filled || 0) + 1;
+          if (Object.keys(upd).length) ops.push({ updateOne: { filter: { _id: existing.get(p.email) }, update: upd } });
           continue;
         }
         const set = {};

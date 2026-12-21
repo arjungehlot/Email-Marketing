@@ -6,7 +6,7 @@ import { Field, Modal } from '../common/ui.jsx';
 import TimeZoneSelect from '../scheduler/TimeZoneSelect.jsx';
 import { downloadContactTemplate, downloadContactTemplateXlsx } from '../../utils/format.js';
 
-const FIELD_LABELS = { email: 'Email *', firstName: 'First name', lastName: 'Last name', company: 'Company', phone: 'Phone', country: 'Country', tags: 'Tags', timeZone: 'Time zone (IANA, e.g. Asia/Kolkata)' };
+const FIELD_LABELS = { email: 'Email *', firstName: 'First name', lastName: 'Last name', fullName: 'Full name (split into first / last)', company: 'Company', phone: 'Phone', country: 'Country', tags: 'Tags', timeZone: 'Time zone (IANA, e.g. Asia/Kolkata)' };
 
 export default function ImportModal({ lists, onClose, onDone }) {
   const [step, setStep] = useState(1);
@@ -109,6 +109,9 @@ export default function ImportModal({ lists, onClose, onDone }) {
               ))}
             </div>
           </div>
+          {typeof mapping.firstName !== 'number' && typeof mapping.fullName !== 'number' && (
+            <p className="text-[12px] rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-600 px-3 py-2">No name column is mapped, so mails will say "Hello there". If your sheet has names, pick that column in <b>First name</b> (or <b>Full name</b> if it holds the whole name).</p>
+          )}
           {preview.headers.some((_, i) => !mappedCols.has(i)) && (
             <div>
               <div className="label">Unmapped columns → custom fields (optional, name the field to keep it)</div>
@@ -131,7 +134,7 @@ export default function ImportModal({ lists, onClose, onDone }) {
         <div className="space-y-4">
           <div className="grid sm:grid-cols-2 gap-3">
             <Field label="Add imported contacts to list"><select className="input" value={listId} onChange={(e) => setListId(e.target.value)}><option value="">No list</option>{lists.map((l) => <option key={l._id} value={l._id}>{l.name}</option>)}</select></Field>
-            <Field label="If a contact already exists"><select className="input" value={dup} onChange={(e) => setDup(e.target.value)}><option value="skip">Skip duplicates</option><option value="update">Update existing contact</option></select></Field>
+            <Field label="If a contact already exists"><select className="input" value={dup} onChange={(e) => setDup(e.target.value)}><option value="skip">Skip duplicates (still fills missing names)</option><option value="update">Update existing contact</option></select></Field>
             <div className="sm:col-span-2"><Field label="Default time zone" hint="Applied to rows without a valid time zone value. Leave empty to use each campaign's fallback."><TimeZoneSelect value={defaultTz} onChange={setDefaultTz} allowEmpty emptyLabel="None" /></Field></div>
             <div className="sm:col-span-2"><Field label="Consent source (kept for your audit trail)"><input className="input" value={source} onChange={(e) => setSource(e.target.value)} /></Field></div>
           </div>
@@ -146,7 +149,7 @@ export default function ImportModal({ lists, onClose, onDone }) {
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-green-700 font-medium"><CheckCircle2 size={18} /> Import finished</div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {[['Created', result.created], ['Updated', result.updated], ['Duplicates', result.duplicates], ['Invalid', result.invalid], ['Suppressed', result.suppressed], ['Bad time zones', result.invalidTimeZones]].map(([l, v]) => (
+            {[['Created', result.created], ['Updated', result.updated], ['Duplicates', result.duplicates], ['Names / details filled', result.filled || 0], ['Invalid', result.invalid], ['Suppressed', result.suppressed], ['Bad time zones', result.invalidTimeZones]].map(([l, v]) => (
               <div key={l} className="card p-2.5"><div className="text-[11px] text-muted uppercase">{l}</div><div className="text-lg font-semibold">{v}</div></div>
             ))}
           </div>
