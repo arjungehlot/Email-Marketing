@@ -109,15 +109,15 @@ export const estimate = asyncHandler(async (req, res) => {
   const lists = doc.recipientLists || [];
   if (!lists.length) return res.json({ eligible: 0, total: 0, unsubscribed: 0, bounced: 0, noConsent: 0 });
   const rawFilter = { ...base, lists: { $in: lists } };
-  const [total, eligible, unsubscribed, bounced, noConsent] = await Promise.all([
+  const [total, rr, unsubscribed, bounced, noConsent] = await Promise.all([
     Contact.countDocuments(rawFilter),
-    resolveRecipients(req.user._id, doc).then((r) => r.length),
+    resolveRecipients(req.user._id, doc, { stats: true }),
     Contact.countDocuments({ ...rawFilter, subscriptionStatus: 'unsubscribed' }),
     Contact.countDocuments({ ...rawFilter, subscriptionStatus: { $in: ['bounced', 'complained'] } }),
     Contact.countDocuments({ ...rawFilter, consentStatus: { $ne: 'granted' } }),
   ]);
   void recipientFilter;
-  res.json({ total, eligible, unsubscribed, bounced, noConsent });
+  res.json({ total, eligible: rr.list.length, baseEligible: rr.baseCount, alreadyEmailed: rr.alreadyEmailed, unsubscribed, bounced, noConsent });
 });
 
 export const campaignLogs = asyncHandler(async (req, res) => {

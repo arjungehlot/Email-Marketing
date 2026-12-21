@@ -32,7 +32,7 @@ export default function CampaignWizard() {
   const [launchMode, setLaunchMode] = useState('schedule');
   const [confirm, setConfirm] = useState(false);
   const [form, setForm] = useState({
-    name: '', description: '', category: 'General', recipientLists: [], filters: { tags: [], excludeTags: [] },
+    name: '', description: '', category: 'General', recipientLists: [], filters: { tags: [], excludeTags: [] }, recipientLimit: 0, skipPreviouslyEmailed: false,
     templateId: '', accountId: '', subject: '', htmlBody: '', textBody: '', attachments: [],
     sendMode: 'scheduled', schedulingMode: 'campaign_timezone', campaignTimeZone: user?.settings?.defaultTimeZone || 'UTC',
     startDate: todayIso(), startTime: '10:00', localSendTime: '10:00',
@@ -61,7 +61,7 @@ export default function CampaignWizard() {
   }, [id, nav]);
 
   const payload = useMemo(() => ({
-    name: form.name, description: form.description, category: form.category, recipientLists: form.recipientLists, filters: form.filters,
+    name: form.name, description: form.description, category: form.category, recipientLists: form.recipientLists, filters: form.filters, recipientLimit: Number(form.recipientLimit) || 0, skipPreviouslyEmailed: !!form.skipPreviouslyEmailed,
     templateId: form.templateId || null, accountId: form.accountId || null, subject: form.subject, htmlBody: form.htmlBody, textBody: form.textBody, attachments: (form.attachments || []).map((a) => ({ filename: a.filename, storedName: a.storedName })),
     sendMode: form.sendMode, schedulingMode: form.schedulingMode, campaignTimeZone: form.campaignTimeZone,
     startDate: form.startDate, startTime: form.schedulingMode === 'recipient_timezone' ? form.localSendTime : form.startTime, localSendTime: form.localSendTime,
@@ -70,7 +70,7 @@ export default function CampaignWizard() {
   }), [form]);
 
   // live recipient estimate & schedule preview
-  const probe = useDebounce(JSON.stringify([payload.recipientLists, payload.filters]), 400);
+  const probe = useDebounce(JSON.stringify([payload.recipientLists, payload.filters, payload.recipientLimit, payload.skipPreviouslyEmailed]), 400);
   const [est, setEst] = useState(null);
   useEffect(() => {
     if (!payload.recipientLists.length) return setEst(null);
@@ -188,12 +188,28 @@ export default function CampaignWizard() {
                 <Field label="Only contacts with any of these tags" hint="Optional"><TagPicker value={form.filters.tags} options={tags?.data || []} onChange={(v) => set({ filters: { ...form.filters, tags: v } })} /></Field>
                 <Field label="Exclude contacts with these tags" hint="Optional"><TagPicker value={form.filters.excludeTags} options={tags?.data || []} onChange={(v) => set({ filters: { ...form.filters, excludeTags: v } })} /></Field>
               </div>
-              <p className="text-[12px] text-muted">Unsubscribed, bounced, complained, suppressed and no-consent contacts are always excluded automatically.</p>
+              <div className="rounded-lg border border-line p-3 space-y-3">
+                <div>
+                  <div className="label">How many to send to</div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="inline-flex rounded-lg border border-line overflow-hidden text-[13px]">
+                      <button type="button" onClick={() => set({ recipientLimit: 0 })} className={`px-3 py-1.5 ${!form.recipientLimit ? 'bg-primary text-white' : 'hover:bg-slate-50'}`}>All eligible</button>
+                      <button type="button" onClick={() => set({ recipientLimit: form.recipientLimit || 20 })} className={`px-3 py-1.5 border-l border-line ${form.recipientLimit ? 'bg-primary text-white' : 'hover:bg-slate-50'}`}>Only the first…</button>
+                    </div>
+                    {!!form.recipientLimit && <><input type="number" min="1" className="input w-28" value={form.recipientLimit} onChange={(e) => set({ recipientLimit: Math.max(1, parseInt(e.target.value, 10) || 1) })} /><span className="text-[13px] text-muted">contacts</span></>}
+                  </div>
+                </div>
+                <label className="flex items-start gap-2 text-[13px] cursor-pointer">
+                  <input type="checkbox" className="mt-0.5" checked={!!form.skipPreviouslyEmailed} onChange={(e) => set({ skipPreviouslyEmailed: e.target.checked })} />
+                  <span><b>Skip contacts I have already emailed</b><br /><span className="text-muted">Anyone who got a mail from an earlier campaign is left out, so each new campaign continues with the next people. No one is mailed twice.</span></span>
+                </label>
+              </div>
+              <p className="text-[12px] text-muted">Each email address is used once. Unsubscribed, bounced, complained, suppressed and no-consent contacts are always excluded automatically.</p>
             </div>
             <div className="card p-4 h-fit bg-slate-50/60">
               <div className="text-[11px] uppercase font-semibold text-muted">Estimated recipients</div>
               <div className="text-3xl font-semibold my-1">{est ? fmtNum(est.eligible) : '—'}</div>
-              {est && <ul className="text-[12px] text-muted space-y-0.5"><li>{fmtNum(est.total)} contacts in selected lists</li><li>{fmtNum(est.unsubscribed)} unsubscribed (excluded)</li><li>{fmtNum(est.bounced)} bounced / complained (excluded)</li><li>{fmtNum(est.noConsent)} without consent (excluded)</li></ul>}
+              {est && <ul className="text-[12px] text-muted space-y-0.5"><li>{fmtNum(est.total)} contacts in selected lists</li>{!!est.alreadyEmailed && <li>{fmtNum(est.alreadyEmailed)} already emailed (skipped)</li>}{!!form.recipientLimit && est.baseEligible - (est.alreadyEmailed || 0) > est.eligible && <li>Limited to the first {fmtNum(form.recipientLimit)}</li>}<li>{fmtNum(est.unsubscribed)} unsubscribed (excluded)</li><li>{fmtNum(est.bounced)} bounced / complained (excluded)</li><li>{fmtNum(est.noConsent)} without consent (excluded)</li></ul>}
             </div>
           </div>
         )}
@@ -225,7 +241,7 @@ export default function CampaignWizard() {
           <div className="grid lg:grid-cols-2 gap-4">
             <div className="space-y-3">
               <Review title="Campaign" rows={[['Name', form.name], ['Category', form.category], ['Description', form.description || '—']]} />
-              <Review title="Recipients" rows={[['Lists', lists?.data.filter((l) => form.recipientLists.includes(l._id)).map((l) => l.name).join(', ')], ['Eligible recipients', plan ? fmtNum(plan.recipientCount) : est ? fmtNum(est.eligible) : '…'], ['Tag filters', [form.filters.tags.length ? `include: ${form.filters.tags.join(', ')}` : '', form.filters.excludeTags.length ? `exclude: ${form.filters.excludeTags.join(', ')}` : ''].filter(Boolean).join(' · ') || 'none']]} />
+              <Review title="Recipients" rows={[['Lists', lists?.data.filter((l) => form.recipientLists.includes(l._id)).map((l) => l.name).join(', ')], ['Eligible recipients', plan ? fmtNum(plan.recipientCount) : est ? fmtNum(est.eligible) : '…'], ['Send to', `${form.recipientLimit ? `first ${fmtNum(form.recipientLimit)}` : 'all eligible'}${form.skipPreviouslyEmailed ? ' · skipping already emailed' : ''}`], ['Tag filters', [form.filters.tags.length ? `include: ${form.filters.tags.join(', ')}` : '', form.filters.excludeTags.length ? `exclude: ${form.filters.excludeTags.join(', ')}` : ''].filter(Boolean).join(' · ') || 'none']]} />
               <Review title="Template" rows={[['Template', tpl?.name || 'Custom content'], ['Subject', form.subject], ['Attachments', form.attachments?.length ? form.attachments.map((a) => a.filename).join(', ') : 'none'], ['Sender', acct ? `${acct.name} <${acct.senderEmail}>${acct.provider === 'demo' ? ' — DEMO (no delivery)' : ''}` : 'No account!']]} />
               <Review title="Schedule" rows={[
                 ['Mode', recip ? 'Recipient local time' : 'Campaign time zone'], ['Time zone', `${form.campaignTimeZone}${recip ? ' (fallback)' : ''}`],

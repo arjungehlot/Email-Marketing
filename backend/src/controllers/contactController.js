@@ -33,8 +33,12 @@ export const listContacts = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePagination(req.query);
   const filter = buildFilter(req.user._id, req.query);
   const sort = parseSort(req.query, ['createdAt', 'email', 'firstName', 'company', 'subscriptionStatus']);
-  const [data, total] = await Promise.all([Contact.find(filter).sort(sort).skip(skip).limit(limit).lean({ flattenMaps: true }), Contact.countDocuments(filter)]);
-  res.json({ data, pagination: pageMeta(page, limit, total) });
+  const [data, total, named] = await Promise.all([
+    Contact.find(filter).sort(sort).skip(skip).limit(limit).lean({ flattenMaps: true }),
+    Contact.countDocuments(filter),
+    Contact.exists({ userId: req.user._id, $or: [{ firstName: { $ne: '' } }, { lastName: { $ne: '' } }] }), // lets the UI hide an all-empty Name column
+  ]);
+  res.json({ data, pagination: pageMeta(page, limit, total), hasNames: !!named });
 });
 
 export const tagsList = asyncHandler(async (req, res) => {
@@ -88,8 +92,8 @@ export const deleteContact = asyncHandler(async (req, res) => {
 });
 
 export const bulkAction = asyncHandler(async (req, res) => {
-  const { ids, action, tags, timeZone, listId } = req.body;
-  const filter = { _id: { $in: ids }, userId: req.user._id };
+  const { ids, filter: sel, action, tags, timeZone, listId } = req.body;
+  const filter = ids?.length ? { _id: { $in: ids }, userId: req.user._id } : buildFilter(req.user._id, sel || {});
   let result;
   switch (action) {
     case 'addTags':

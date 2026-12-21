@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import { Campaign, Contact, EmailJob, EmailAccount, Suppression, logActivity } from '../../models/index.js';
+import { Campaign, Contact, EmailJob, EmailAccount, EmailLog, Suppression, logActivity } from '../../models/index.js';
 import { HttpError } from '../../utils/helpers.js';
 import { isValidZone, resolveLocal, abbreviationFor } from '../timezone/timezoneService.js';
 import { computeSchedule } from '../scheduler/scheduleCalculator.js';
@@ -25,14 +25,48 @@ export function recipientFilter(userId, c) {
   return f;
 }
 
-/** Eligible contacts after consent, subscription and global-suppression checks. */
-export async function resolveRecipients(userId, c) {
-  if (!(c.recipientLists || []).length) return [];
-  const suppressed = new Set((await Suppression.find({ userId }, { email: 1 }).lean()).map((s) => s.email));
-  const out = [];
-  const cursor = Contact.find(recipientFilter(userId, c), { email: 1, timeZone: 1 }).sort({ _id: 1 }).lean().cursor();
-  for await (const ct of cursor) if (!suppressed.has(ct.email)) out.push(ct);
+/**
+ * Pure rules applied to the eligible contacts: unique emails (first one wins), optional
+ * "already emailed" skip, then the optional "first N" limit. Order is preserved, so the
+ * next campaign with the skip option picks up exactly where the previous one stopped.
+ */
+export function applyRecipientRules(contacts, emailed, c) {
+  const seen = new Set();
+  const base = [];
+  for (const ct of contacts) {
+    const e = String(ct.email || '').trim().toLowerCase();
+    if (!e || seen.has(e)) continue;
+    seen.add(e);
+    base.push(ct);
+  }
+  const skip = c.skipPreviouslyEmailed && emailed ? base.filter((ct) => !emailed.has(String(ct.email).trim().toLowerCase())) : base;
+  const alreadyEmailed = base.length - skip.length;
+  const n = Number(c.recipientLimit) || 0;
+  const list = n > 0 ? skip.slice(0, n) : skip;
+  return { list, baseCount: base.length, alreadyEmailed };
+}
+
+/** Addresses that already received (or were attempted without failing) a mail from this user. */
+async function emailedAddresses(userId, emails) {
+  const out = new Set();
+  for (let i = 0; i < emails.length; i += 2000) {
+    const part = emails.slice(i, i + 2000);
+    (await EmailLog.distinct('recipient', { userId, recipient: { $in: part }, status: { $ne: 'failed' } })).forEach((e) => out.add(String(e).toLowerCase()));
+  }
   return out;
+}
+
+/** Eligible contacts after consent, subscription and global-suppression checks, de-duplicated, skip and limit rules applied. */
+export async function resolveRecipients(userId, c, { stats = false } = {}) {
+  const empty = { list: [], baseCount: 0, alreadyEmailed: 0 };
+  if (!(c.recipientLists || []).length) return stats ? empty : [];
+  const suppressed = new Set((await Suppression.find({ userId }, { email: 1 }).lean()).map((s) => s.email));
+  const all = [];
+  const cursor = Contact.find(recipientFilter(userId, c), { email: 1, timeZone: 1 }).sort({ _id: 1 }).lean().cursor();
+  for await (const ct of cursor) if (!suppressed.has(ct.email)) all.push(ct);
+  const emailed = c.skipPreviouslyEmailed ? await emailedAddresses(userId, all.map((x) => String(x.email).toLowerCase())) : null;
+  const r = applyRecipientRules(all, emailed, c);
+  return stats ? r : r.list;
 }
 
 // ---------------------------------------------------------------- planning

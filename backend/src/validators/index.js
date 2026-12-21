@@ -36,12 +36,14 @@ export const contactUpdateSchema = contactSchema.partial().extend({
 });
 
 export const bulkContactSchema = z.object({
-  ids: z.array(objectId).min(1).max(5000),
+  ids: z.array(objectId).min(1).max(5000).optional(),
+  // "select all N matching" - the same filters the Contacts page uses, applied on the server
+  filter: z.object({ search: z.string().max(200).optional(), listId: objectId.optional(), tag: z.string().max(100).optional(), status: z.string().max(30).optional(), consent: z.string().max(30).optional(), timeZone: z.string().max(100).optional() }).optional(),
   action: z.enum(['addTags', 'removeTags', 'setTimeZone', 'addToList', 'removeFromList', 'delete']),
   tags: z.array(z.string().trim().min(1).max(50)).optional(),
   timeZone: tz.optional(),
   listId: objectId.optional(),
-});
+}).refine((b) => b.ids?.length || b.filter, { message: 'Select at least one contact' });
 
 export const listSchema = z.object({ name: z.string().trim().min(1).max(120), description: z.string().max(500).optional().default('') });
 export const membersSchema = z.object({ contactIds: z.array(objectId).min(1).max(5000) });
@@ -68,6 +70,8 @@ const campaignBase = z.object({
     .object({ tags: z.array(z.string()).optional().default([]), excludeTags: z.array(z.string()).optional().default([]), timeZones: z.array(tz).optional().default([]) })
     .optional()
     .default({}),
+  recipientLimit: z.coerce.number().int().min(0).max(1_000_000).optional().default(0),
+  skipPreviouslyEmailed: z.boolean().optional().default(false),
   templateId: objectId.optional().nullable(),
   accountId: objectId.optional().nullable(),
   subject: z.string().trim().max(300).optional().default(''),

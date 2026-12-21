@@ -27,6 +27,8 @@ const schema = new mongoose.Schema(
       excludeTags: [String],
       timeZones: [String],
     },
+    recipientLimit: { type: Number, default: 0, min: 0 }, // 0 = everyone eligible; N = only the first N (import order)
+    skipPreviouslyEmailed: { type: Boolean, default: false }, // leave out anyone who already received a mail from this account
     templateId: { type: mongoose.Schema.Types.ObjectId, ref: 'EmailTemplate' },
     accountId: { type: mongoose.Schema.Types.ObjectId, ref: 'EmailAccount' },
     subject: { type: String, required: true },
