@@ -23,7 +23,7 @@ const NAV = [
   { section: 'Configuration', items: [
     { to: '/email-accounts', mod: 'emailAccounts', label: 'Email Accounts', icon: Mail },
     { to: '/timezones', mod: 'timezones', label: 'Time Zone Settings', icon: Globe2 },
-    { to: '/suppression', mod: 'suppression', label: 'Suppression & Unsubscribes', icon: ShieldOff },
+    { to: '/suppression', mod: 'suppression', label: 'Suppression', icon: ShieldOff },
     { to: '/settings', mod: 'settings', label: 'General Settings', icon: Settings },
   ] },
 ];
