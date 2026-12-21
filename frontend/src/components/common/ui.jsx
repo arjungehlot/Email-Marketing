@@ -70,7 +70,7 @@ export function EmptyState({ icon: Icon = Inbox, title, text, action }) {
 export function SearchInput({ value, onChange, placeholder = 'Search…', className = '' }) {
   return (
     <div className={`relative ${className}`}>
-      <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+      <Search size={14} className="absolute z-10 left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
       <input className="input pl-8" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
     </div>
   );

@@ -74,7 +74,7 @@ export default function TimeZoneSelect({ value, onChange, allowEmpty, emptyLabel
       {open && (
         <div className="absolute z-30 mt-1 w-full min-w-[300px] card overflow-hidden">
           <div className="relative border-b border-line">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={14} className="absolute z-10 left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input autoFocus className="w-full pl-8 pr-3 py-2 text-[13px] outline-none" placeholder="Search city, country or abbreviation…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <div className="max-h-64 overflow-y-auto">
