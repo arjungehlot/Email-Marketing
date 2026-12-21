@@ -29,3 +29,11 @@ test('bulk action accepts ids or a filter, but not neither', () => {
   assert.ok(bulkContactSchema.safeParse({ action: 'delete', ids: ['507f1f77bcf86cd799439011'] }).success);
   assert.ok(!bulkContactSchema.safeParse({ action: 'delete' }).success);
 });
+
+test('demo account is not usable unless demo mode is on', async () => {
+  const { accountUsable } = await import('../src/services/campaign/campaignService.js');
+  assert.equal(accountUsable({ enabled: true, provider: 'smtp' }), true);
+  assert.equal(accountUsable({ enabled: true, provider: 'demo' }), false); // EMAIL_DEMO_MODE defaults to false
+  assert.equal(accountUsable({ enabled: false, provider: 'smtp' }), false);
+  assert.equal(accountUsable(null), false);
+});

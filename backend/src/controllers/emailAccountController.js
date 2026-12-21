@@ -120,7 +120,9 @@ export const connectAccount = asyncHandler(async (req, res) => {
     if (secret) acc.secretEnc = encrypt(secret);
     await acc.save();
   } else {
-    const first = !(await EmailAccount.exists({ userId: req.user._id }));
+    // the first real account becomes the default (a seeded Demo account never blocks that)
+    const first = merged.provider === 'demo' ? !(await EmailAccount.exists({ userId: req.user._id })) : !(await EmailAccount.exists({ userId: req.user._id, provider: { $ne: 'demo' }, isDefault: true }));
+    if (first) await EmailAccount.updateMany({ userId: req.user._id }, { $set: { isDefault: false } });
     acc = await EmailAccount.create({ ...merged, userId: req.user._id, secretEnc: encrypt(secret || ''), isDefault: first, lastTest });
   }
   await logActivity(req.user._id, 'account.connected', `Email account "${acc.name}" (${acc.provider}) connected`);

@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { Campaign, Contact, EmailJob, EmailAccount, EmailLog, Suppression, logActivity } from '../../models/index.js';
 import { HttpError } from '../../utils/helpers.js';
+import { env } from '../../config/env.js';
 import { isValidZone, resolveLocal, abbreviationFor } from '../timezone/timezoneService.js';
 import { computeSchedule } from '../scheduler/scheduleCalculator.js';
 import { enqueueEmailJobs, assertQueueReady } from '../../queues/emailQueue.js';
@@ -145,11 +146,16 @@ export function planSchedule(c, contacts, { now = new Date(), fromNow = false } 
 }
 
 // ---------------------------------------------------------------- validation
+/** The Demo provider delivers nothing and is unusable unless EMAIL_DEMO_MODE=true, so it is never picked in that case. */
+export const accountUsable = (a) => !!a && a.enabled && (a.provider !== 'demo' || env.EMAIL_DEMO_MODE);
+
 export async function pickAccount(userId, accountId) {
   let acc = null;
   if (accountId) acc = await EmailAccount.findOne({ _id: accountId, userId });
-  if (!acc) acc = await EmailAccount.findOne({ userId, enabled: true, isDefault: true });
-  if (!acc) acc = await EmailAccount.findOne({ userId, enabled: true });
+  if (acc && acc.provider === 'demo' && !env.EMAIL_DEMO_MODE) acc = null; // fall through to a real account
+  const real = env.EMAIL_DEMO_MODE ? {} : { provider: { $ne: 'demo' } };
+  if (!acc) acc = await EmailAccount.findOne({ userId, enabled: true, isDefault: true, ...real });
+  if (!acc) acc = await EmailAccount.findOne({ userId, enabled: true, ...real }).sort({ createdAt: -1 });
   return acc;
 }
 
@@ -293,6 +299,13 @@ async function rescheduleJobs(campaign, jobFilter) {
 export async function resumeCampaign(campaign) {
   await assertQueueReady();
   if (campaign.status !== 'paused') throw new HttpError(409, 'Only paused campaigns can be resumed');
+  // if the account chosen at launch is unusable now (deleted, disabled, demo), switch to a working one
+  const cur = campaign.accountId ? await EmailAccount.findOne({ _id: campaign.accountId, userId: campaign.userId }) : null;
+  if (!accountUsable(cur)) {
+    const next = await pickAccount(campaign.userId, null);
+    if (!next) throw new HttpError(422, 'No usable email account. Connect one in Settings → Email connection (SMTP), then resume.');
+    campaign.accountId = next._id;
+  }
   // jobs that fired during the pause (status pending) or are overdue are re-planned from now; future jobs keep their slot
   await rescheduleJobs(campaign, { run: campaign.run, $or: [{ status: 'pending' }, { status: 'queued', scheduledAtUTC: { $lte: new Date() } }] });
   campaign.status = campaign.startedAt ? 'running' : 'queued';
