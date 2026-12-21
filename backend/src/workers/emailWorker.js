@@ -64,7 +64,9 @@ async function processJob(job, token) {
   const resolved = await getAdapter(campaign.accountId).catch((e) => ({ error: e }));
   if (!resolved || resolved.error || !resolved.account.enabled) {
     await EmailJob.updateOne({ _id: ej._id }, { $set: { status: 'pending' } });
-    const r = await Campaign.updateOne({ _id: campaign._id, status: 'running' }, { $set: { status: 'paused', pausedAt: new Date(), failureReason: 'Email account missing, disabled or misconfigured' } });
+    const why = resolved?.error ? `could not be loaded (${String(resolved.error.message || resolved.error).slice(0, 120)})` : !resolved ? 'was not found (deleted?)' : 'is disabled';
+    logger.warn({ campaignId: String(campaign._id), accountId: String(campaign.accountId), why }, 'Email account unavailable, pausing campaign');
+    const r = await Campaign.updateOne({ _id: campaign._id, status: 'running' }, { $set: { status: 'paused', pausedAt: new Date(), failureReason: `Email account ${why}. Check Email Accounts, then resume.` } });
     if (r.modifiedCount) await logActivity(campaign.userId, 'campaign.paused', `Campaign "${campaign.name}" auto-paused: email account unavailable`, { entityType: 'Campaign', entityId: campaign._id });
     return { skipped: 'no-account' };
   }
